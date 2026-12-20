@@ -1,0 +1,322 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scholarship Eligibility | NammaNotice</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f6fc;
+            color: #253047;
+        }
+
+        header {
+            background: #173b70;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h2 {
+            margin: 0;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 15px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 950px;
+            margin: 35px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        h1 {
+            color: #173b70;
+            margin-top: 0;
+        }
+
+        .result {
+            padding: 22px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .eligible {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .not-eligible {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .more-info {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .result h2 {
+            margin: 0 0 10px;
+        }
+
+        .check {
+            border: 1px solid #e1e7f0;
+            border-radius: 10px;
+            padding: 17px;
+            margin: 13px 0;
+        }
+
+        .check h3 {
+            margin: 0 0 8px;
+            color: #173b70;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #e5e7eb;
+            margin-bottom: 8px;
+        }
+
+        .passed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            background: #2563eb;
+            color: white;
+        }
+
+        .secondary {
+            background: #475569;
+        }
+
+        .notice {
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            padding: 15px;
+            border-radius: 7px;
+            line-height: 1.6;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            .container {
+                width: 94%;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🏛️ NammaNotice</h2>
+
+    <nav>
+        <a href="{{ url_for('schemes.scheme_list') }}">Schemes</a>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="card">
+
+        <h1>🎓 Scholarship Eligibility Report</h1>
+
+        <h2>{{ scheme.name }}</h2>
+
+        <p>
+            Department: {{ scheme.department }}
+        </p>
+
+        {% if eligibility_result.result == "Eligible" %}
+
+            <div class="result eligible">
+                <h2>✅ Eligible</h2>
+                <p>Your available profile details meet the recorded criteria.</p>
+            </div>
+
+        {% elif eligibility_result.result == "Not Eligible" %}
+
+            <div class="result not-eligible">
+                <h2>❌ Not Eligible</h2>
+                <p>At least one recorded eligibility condition is not satisfied.</p>
+            </div>
+
+        {% else %}
+
+            <div class="result more-info">
+                <h2>⚠️ More Information Required</h2>
+                <p>Some details or official eligibility conditions need verification.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <section class="card">
+
+        <h2>📋 Eligibility Checks</h2>
+
+        {% for check in eligibility_result.checks %}
+
+            <div class="check">
+
+                <h3>{{ check.name }}</h3>
+
+                {% if check.status == "Passed" %}
+
+                    <span class="status passed">✓ PASSED</span>
+
+                {% elif check.status == "Not Eligible" %}
+
+                    <span class="status failed">✗ NOT ELIGIBLE</span>
+
+                {% else %}
+
+                    <span class="status pending">
+                        {{ check.status|upper }}
+                    </span>
+
+                {% endif %}
+
+                <p>{{ check.message }}</p>
+
+            </div>
+
+        {% else %}
+
+            <p>No eligibility criteria have been entered for this scholarship.</p>
+
+        {% endfor %}
+
+    </section>
+
+
+    <section class="card">
+
+        <h2>📌 Important Information</h2>
+
+        <div class="notice">
+            This is a preliminary eligibility assessment based on your saved
+            profile and the scholarship information stored in NammaNotice.
+
+            It is not an official government approval. Verify all conditions,
+            documents and deadlines on the official scholarship portal before
+            applying.
+        </div>
+
+        {% if scheme.application_deadline %}
+            <p>
+                <strong>Application Deadline:</strong>
+                {{ scheme.application_deadline }}
+            </p>
+        {% endif %}
+
+        {% if scheme.documents %}
+            <p>
+                <strong>Required Documents:</strong>
+                {{ scheme.documents }}
+            </p>
+        {% endif %}
+
+        <div class="buttons">
+
+            {% if scheme.application_url %}
+                <a class="btn"
+                   href="{{ scheme.application_url }}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Official Application Portal ↗
+                </a>
+            {% endif %}
+
+            <a class="btn secondary"
+               href="{{ url_for('auth.profile') }}">
+                Update My Profile
+            </a>
+
+            <a class="btn secondary"
+               href="{{ url_for('schemes.scheme_list') }}">
+                Back to Scholarships
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 NammaNotice | Government Information to Citizen Action
+</footer>
+
+</body>
+</html>

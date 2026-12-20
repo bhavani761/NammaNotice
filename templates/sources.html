@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="{{ 'kn' if session.get('language') == 'Kannada' else 'en' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {{ 'ಸರ್ಕಾರದ ಅಧಿಕೃತ ಮೂಲಗಳು' if session.get('language') == 'Kannada' else 'Government Sources' }}
+        | NammaNotice
+    </title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5fb;
+            color: #1e293b;
+        }
+
+        nav {
+            background: #174ea6;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .intro {
+            margin-bottom: 25px;
+        }
+
+        .source-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .source-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+
+        .source-card h3 {
+            color: #174ea6;
+            margin-top: 0;
+        }
+
+        .category {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .level {
+            display: inline-block;
+            background: #e5efff;
+            color: #174ea6;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .visit {
+            display: inline-block;
+            margin-top: 15px;
+            background: #1769c2;
+            color: white;
+            padding: 10px 15px;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .visit:hover {
+            background: #104b91;
+        }
+    </style>
+</head>
+
+<body>
+
+{% set kannada = session.get('language') == 'Kannada' %}
+
+{% set source_names = {
+    'National Scholarship Portal': 'ರಾಷ್ಟ್ರೀಯ ವಿದ್ಯಾರ್ಥಿವೇತನ ಪೋರ್ಟಲ್',
+    'Ministry of Education': 'ಶಿಕ್ಷಣ ಸಚಿವಾಲಯ',
+    'Karnataka Education Department': 'ಕರ್ನಾಟಕ ಶಿಕ್ಷಣ ಇಲಾಖೆ',
+    'Agriculture Department': 'ಕೃಷಿ ಇಲಾಖೆ',
+    'PM-KISAN': 'ಪಿಎಂ ಕಿಸಾನ್',
+    'Karnataka Agriculture Department': 'ಕರ್ನಾಟಕ ಕೃಷಿ ಇಲಾಖೆ',
+    'Ministry of Agriculture': 'ಕೃಷಿ ಸಚಿವಾಲಯ',
+    'Social Welfare Department': 'ಸಮಾಜ ಕಲ್ಯಾಣ ಇಲಾಖೆ',
+    'Pension Portal': 'ಪಿಂಚಣಿ ಪೋರ್ಟಲ್',
+    'National Social Assistance Programme': 'ರಾಷ್ಟ್ರೀಯ ಸಾಮಾಜಿಕ ನೆರವು ಕಾರ್ಯಕ್ರಮ',
+    'MSME Ministry': 'ಎಂಎಸ್‌ಎಂಇ ಸಚಿವಾಲಯ',
+    'Udyam Registration': 'ಉದ್ಯಮ್ ನೋಂದಣಿ',
+    'Startup India': 'ಸ್ಟಾರ್ಟ್‌ಅಪ್ ಇಂಡಿಯಾ',
+    'DigiLocker': 'ಡಿಜಿಲಾಕರ್',
+    'MyScheme': 'ಮೈಸ್ಕೀಮ್',
+    'UIDAI': 'ಯುಐಡಿಎಐ',
+    'CPGRAMS': 'ಸಿಪಿಗ್ರಾಮ್ಸ್',
+    'Karnataka Government': 'ಕರ್ನಾಟಕ ಸರ್ಕಾರ',
+    'Government of India': 'ಭಾರತ ಸರ್ಕಾರ'
+} %}
+
+{% set category_names = {
+    'Education': 'ಶಿಕ್ಷಣ',
+    'Scholarship': 'ವಿದ್ಯಾರ್ಥಿವೇತನ',
+    'Agriculture': 'ಕೃಷಿ',
+    'Farmer': 'ರೈತರು',
+    'Pension': 'ಪಿಂಚಣಿ',
+    'Senior Citizen': 'ಹಿರಿಯ ನಾಗರಿಕರು',
+    'Social Welfare': 'ಸಮಾಜ ಕಲ್ಯಾಣ',
+    'Business': 'ವ್ಯವಹಾರ',
+    'MSME': 'ಸೂಕ್ಷ್ಮ, ಸಣ್ಣ ಮತ್ತು ಮಧ್ಯಮ ಉದ್ಯಮಗಳು',
+    'Digital Services': 'ಡಿಜಿಟಲ್ ಸೇವೆಗಳು',
+    'General': 'ಸಾಮಾನ್ಯ ಮಾಹಿತಿ',
+    'Health': 'ಆರೋಗ್ಯ',
+    'Government Services': 'ಸರ್ಕಾರಿ ಸೇವೆಗಳು'
+} %}
+
+{% set level_names = {
+    'Central': 'ಕೇಂದ್ರ ಸರ್ಕಾರ',
+    'State': 'ರಾಜ್ಯ ಸರ್ಕಾರ',
+    'District': 'ಜಿಲ್ಲಾ ಮಟ್ಟ',
+    'National': 'ರಾಷ್ಟ್ರೀಯ ಮಟ್ಟ',
+    'Karnataka': 'ಕರ್ನಾಟಕ ರಾಜ್ಯ'
+} %}
+
+<nav>
+    <strong>🏛️ NammaNotice</strong>
+
+    <a href="{{ url_for('home') }}">
+    {% if kannada %}← ಮುಖ್ಯ ಪುಟ{% else %}← Home{% endif %}
+</a>
+</nav>
+
+<div class="container">
+
+    <div class="intro">
+
+        <h2>
+            {% if kannada %}
+                🏛️ ಸರ್ಕಾರದ ಅಧಿಕೃತ ಮಾಹಿತಿ ಮೂಲಗಳು
+            {% else %}
+                🏛️ Government Official Sources
+            {% endif %}
+        </h2>
+
+        <p>
+            {% if kannada %}
+                ಕೇಂದ್ರ ಮತ್ತು ಕರ್ನಾಟಕ ಸರ್ಕಾರದ ಅಧಿಕೃತ ಇಲಾಖೆಗಳು,
+                ಯೋಜನೆಗಳು ಮತ್ತು ಸಾರ್ವಜನಿಕ ಮಾಹಿತಿ ಪೋರ್ಟಲ್‌ಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.
+            {% else %}
+                Explore official Central and Karnataka Government
+                departments, schemes and public information portals.
+            {% endif %}
+        </p>
+
+        <p>
+            <strong>
+                {% if kannada %}
+                    ಒಟ್ಟು ಅಧಿಕೃತ ಮೂಲಗಳು: {{ sources|length }}
+                {% else %}
+                    Total listed sources: {{ sources|length }}
+                {% endif %}
+            </strong>
+        </p>
+
+    </div>
+
+    <div class="source-grid">
+
+        {% for source in sources %}
+
+        <div class="source-card">
+
+            <h3>
+                {% if kannada %}
+                    {{ source_names.get(source.name, source.name) }}
+                {% else %}
+                    {{ source.name }}
+                {% endif %}
+            </h3>
+
+            <p class="category">
+                {% if kannada %}
+                    {{ category_names.get(source.category, source.category) }}
+                {% else %}
+                    {{ source.category }}
+                {% endif %}
+            </p>
+
+            <span class="level">
+                {% if kannada %}
+                    {{ level_names.get(source.level, source.level) }}
+                {% else %}
+                    {{ source.level }}
+                {% endif %}
+            </span>
+
+            <br>
+
+            <a class="visit"
+               href="{{ source.url }}"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                {% if kannada %}
+                    ಅಧಿಕೃತ ವೆಬ್‌ಸೈಟ್‌ಗೆ ಭೇಟಿ ನೀಡಿ →
+                {% else %}
+                    Visit Official Website →
+                {% endif %}
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="{{ 'kn' if session.get('language') == 'Kannada' else 'en' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Government PDF Reader | NammaNotice</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .header {
+            background: #172554;
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #dbeafe;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
+        }
+
+        .card h2 {
+            margin-bottom: 10px;
+        }
+
+        .upload-area {
+            border: 2px dashed #2563eb;
+            background: #eff6ff;
+            padding: 35px 20px;
+            text-align: center;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        input[type="file"] {
+            margin-top: 20px;
+            max-width: 100%;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .result {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.7;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            color: #166534;
+            margin-bottom: 15px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 15px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        @media(max-width: 600px) {
+            .card {
+                padding: 20px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% set kannada = session.get('language', 'English') == 'Kannada' %}
+
+<div class="container">
+
+    <div class="header">
+        <h1>
+            {% if kannada %}
+                📄 ನಮ್ಮನೋಟಿಸ್ PDF ಓದುಗ
+            {% else %}
+                📄 NammaNotice PDF Reader
+            {% endif %}
+        </h1>
+
+        <p>
+            {% if kannada %}
+                ಸರ್ಕಾರಿ PDF ಅಧಿಸೂಚನೆಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ ಮತ್ತು ಅವುಗಳ ಪಠ್ಯವನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಪಡೆಯಿರಿ.
+            {% else %}
+                Upload government PDF notifications and extract their text automatically.
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="card">
+
+        <h2>
+            {% if kannada %}
+                ಸರ್ಕಾರಿ PDF ಅಪ್‌ಲೋಡ್ ಮಾಡಿ
+            {% else %}
+                Upload Government PDF
+            {% endif %}
+        </h2>
+
+        <p style="margin-top:10px;">
+            {% if kannada %}
+                ಓದಲು PDF ದಾಖಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.
+            {% else %}
+                Select a PDF document to read its contents.
+            {% endif %}
+        </p>
+
+        {% if error %}
+            <div class="error" style="margin-top:20px;">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <form method="POST"
+              action="{{ url_for('pdf_reader.pdf_reader') }}"
+              enctype="multipart/form-data">
+
+            <div class="upload-area">
+
+                <h3>
+                    {% if kannada %}
+                        📁 PDF ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ
+                    {% else %}
+                        📁 Choose PDF File
+                    {% endif %}
+                </h3>
+
+                <p style="margin-top:10px;">
+                    {% if kannada %}
+                        ಗರಿಷ್ಠ ಗಾತ್ರ: 10 MB | ಗರಿಷ್ಠ ಪುಟಗಳು: 100
+                    {% else %}
+                        Maximum size: 10 MB | Maximum pages: 100
+                    {% endif %}
+                </p>
+
+                <input
+                    type="file"
+                    name="pdf_file"
+                    accept=".pdf,application/pdf"
+                    required
+                >
+
+            </div>
+
+            <button type="submit">
+                {% if kannada %}
+                    PDF ಪಠ್ಯವನ್ನು ಹೊರತೆಗೆಯಿರಿ
+                {% else %}
+                    Extract PDF Text
+                {% endif %}
+            </button>
+
+        </form>
+
+    </div>
+
+    {% if extracted_text %}
+
+    <div class="card">
+
+        <h2>
+            {% if kannada %}
+                ✅ PDF ಯಶಸ್ವಿಯಾಗಿ ಓದಲಾಗಿದೆ
+            {% else %}
+                ✅ PDF Extracted Successfully
+            {% endif %}
+        </h2>
+
+        <p class="success" style="margin-top:12px;">
+            {% if kannada %}
+                ಫೈಲ್:
+            {% else %}
+                File:
+            {% endif %}
+            {{ filename }}
+        </p>
+
+        <h3>
+            {% if kannada %}
+                ಹೊರತೆಗೆಯಲಾದ ವಿಷಯ
+            {% else %}
+                Extracted Content
+            {% endif %}
+        </h3>
+
+        <div class="result">{{ extracted_text }}</div>
+
+    </div>
+
+    {% endif %}
+
+    <a class="back" href="{{ url_for('home') }}">
+        {% if kannada %}
+            ← ಮುಖ್ಯ ಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ
+        {% else %}
+            ← Back to Dashboard
+        {% endif %}
+    </a>
+
+</div>
+
+</body>
+</html>

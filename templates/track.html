@@ -1,0 +1,517 @@
+
+<!DOCTYPE html>
+<html lang="{{ 'kn' if session.get('language') == 'Kannada' else 'en' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {{ 'ವಿನಂತಿಗಳ ಸ್ಥಿತಿ' if session.get('language') == 'Kannada' else 'Track Requests' }}
+        | NammaNotice
+    </title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f6fc;
+            color: #26344d;
+        }
+
+        header {
+            background: #174ea6;
+            color: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h2 {
+            margin: 0;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        main {
+            max-width: 1050px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .intro {
+            margin-bottom: 25px;
+        }
+
+        .intro p {
+            color: #667085;
+            line-height: 1.6;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px #0000000b;
+        }
+
+        .summary-card h2 {
+            margin: 0 0 7px;
+            color: #174ea6;
+            font-size: 28px;
+        }
+
+        .summary-card p {
+            margin: 0;
+            color: #667085;
+            font-size: 13px;
+        }
+
+        .request {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px #0000000b;
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .request h3 {
+            color: #174ea6;
+            margin: 0 0 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .request-id {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .details {
+            color: #667085;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+            margin-top: 15px;
+        }
+
+        .details p {
+            margin: 7px 0;
+        }
+
+        .description {
+            background: #f5f7fb;
+            padding: 13px;
+            border-radius: 8px;
+            margin-top: 12px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .status-created {
+            background: #e5efff;
+            color: #174ea6;
+        }
+
+        .status-pending {
+            background: #fff4d6;
+            color: #946200;
+        }
+
+        .status-progress {
+            background: #e0f2fe;
+            color: #075985;
+        }
+
+        .status-approved {
+            background: #e5f7eb;
+            color: #176b37;
+        }
+
+        .status-completed {
+            background: #d9f5e4;
+            color: #087443;
+        }
+
+        .status-rejected {
+            background: #ffe4e6;
+            color: #be123c;
+        }
+
+        .status-review {
+            background: #f1eaff;
+            color: #6941a5;
+        }
+
+        .timeline {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 22px;
+            color: #64748b;
+            font-size: 12px;
+            flex-wrap: wrap;
+        }
+
+        .timeline-step {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .timeline-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #1765c1;
+        }
+
+        .timeline-line {
+            height: 2px;
+            width: 35px;
+            background: #cbd5e1;
+        }
+
+        .empty {
+            background: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-radius: 12px;
+            color: #667085;
+        }
+
+        .empty h2 {
+            color: #174ea6;
+        }
+
+        .new-request {
+            display: inline-block;
+            background: #1765c1;
+            color: white;
+            text-decoration: none;
+            padding: 12px 18px;
+            border-radius: 7px;
+            margin: 12px 0;
+        }
+
+        .new-request:hover {
+            background: #104b91;
+        }
+
+        .footer-note {
+            text-align: center;
+            color: #7b8798;
+            font-size: 12px;
+            margin-top: 25px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                flex-direction: column;
+            }
+
+            main {
+                margin: 15px auto;
+                padding: 12px;
+            }
+
+            .request {
+                padding: 18px;
+            }
+
+            .request-header {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% set kannada = session.get('language') == 'Kannada' %}
+
+{% set status_names = {
+    'Created': 'ರಚಿಸಲಾಗಿದೆ',
+    'Pending': 'ಬಾಕಿಯಿದೆ',
+    'Approved': 'ಅನುಮೋದಿಸಲಾಗಿದೆ',
+    'Rejected': 'ತಿರಸ್ಕರಿಸಲಾಗಿದೆ',
+    'Completed': 'ಪೂರ್ಣಗೊಂಡಿದೆ',
+    'In Progress': 'ಪ್ರಗತಿಯಲ್ಲಿದೆ',
+    'Under Review': 'ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ'
+} %}
+
+{% set department_names = {
+    'Education Department': 'ಶಿಕ್ಷಣ ಇಲಾಖೆ',
+    'Higher Education Department': 'ಉನ್ನತ ಶಿಕ್ಷಣ ಇಲಾಖೆ',
+    'Agriculture Department': 'ಕೃಷಿ ಇಲಾಖೆ',
+    'Health and Family Welfare Department': 'ಆರೋಗ್ಯ ಮತ್ತು ಕುಟುಂಬ ಕಲ್ಯಾಣ ಇಲಾಖೆ',
+    'Social Welfare Department': 'ಸಮಾಜ ಕಲ್ಯಾಣ ಇಲಾಖೆ',
+    'Revenue Department': 'ಕಂದಾಯ ಇಲಾಖೆ',
+    'Rural Development and Panchayat Raj': 'ಗ್ರಾಮೀಣಾಭಿವೃದ್ಧಿ ಮತ್ತು ಪಂಚಾಯತ್ ರಾಜ್ ಇಲಾಖೆ',
+    'Women and Child Development Department': 'ಮಹಿಳಾ ಮತ್ತು ಮಕ್ಕಳ ಅಭಿವೃದ್ಧಿ ಇಲಾಖೆ',
+    'Labour and Employment Department': 'ಕಾರ್ಮಿಕ ಮತ್ತು ಉದ್ಯೋಗ ಇಲಾಖೆ',
+    'Housing Department': 'ವಸತಿ ಇಲಾಖೆ',
+    'Urban Development Department': 'ನಗರಾಭಿವೃದ್ಧಿ ಇಲಾಖೆ',
+    'Transport Department': 'ಸಾರಿಗೆ ಇಲಾಖೆ',
+    'Food and Civil Supplies Department': 'ಆಹಾರ ಮತ್ತು ನಾಗರಿಕ ಸರಬರಾಜು ಇಲಾಖೆ',
+    'Energy Department': 'ಇಂಧನ ಇಲಾಖೆ',
+    'Water Resources Department': 'ಜಲಸಂಪನ್ಮೂಲ ಇಲಾಖೆ',
+    'Home Affairs and Police Department': 'ಗೃಹ ಮತ್ತು ಪೊಲೀಸ್ ಇಲಾಖೆ',
+    'Finance Department': 'ಹಣಕಾಸು ಇಲಾಖೆ',
+    'Animal Husbandry Department': 'ಪಶುಸಂಗೋಪನಾ ಇಲಾಖೆ',
+    'Environment and Forest Department': 'ಪರಿಸರ ಮತ್ತು ಅರಣ್ಯ ಇಲಾಖೆ',
+    'Industries and Commerce Department': 'ಕೈಗಾರಿಕೆ ಮತ್ತು ವಾಣಿಜ್ಯ ಇಲಾಖೆ',
+    'Tourism Department': 'ಪ್ರವಾಸೋದ್ಯಮ ಇಲಾಖೆ',
+    'Information Technology Department': 'ಮಾಹಿತಿ ತಂತ್ರಜ್ಞಾನ ಇಲಾಖೆ',
+    'Electricity and Power Services': 'ವಿದ್ಯುತ್ ಸೇವೆಗಳು',
+    'Water Supply and Sanitation': 'ನೀರು ಸರಬರಾಜು ಮತ್ತು ನೈರ್ಮಲ್ಯ',
+    'Public Grievance Services': 'ಸಾರ್ವಜನಿಕ ಕುಂದುಕೊರತೆ ಸೇವೆಗಳು',
+    'Municipal Corporation': 'ಮಹಾನಗರ ಪಾಲಿಕೆ',
+    'District Administration': 'ಜಿಲ್ಲಾಡಳಿತ',
+    'Other Department': 'ಇತರೆ ಇಲಾಖೆ'
+} %}
+
+<header>
+    <h2>🇮🇳 NammaNotice</h2>
+
+    <a href="{{ url_for('dashboard') }}">
+        {% if kannada %}← ಮುಖ್ಯ ಪುಟ{% else %}← Dashboard{% endif %}
+    </a>
+</header>
+
+<main>
+
+    <div class="intro">
+
+        <h1>
+            {% if kannada %}
+                📍 ನಿಮ್ಮ ವಿನಂತಿಗಳ ಸ್ಥಿತಿ
+            {% else %}
+                📍 Track Your Requests
+            {% endif %}
+        </h1>
+
+        <p>
+            {% if kannada %}
+                ನೀವು ಸಲ್ಲಿಸಿರುವ ವಿನಂತಿಗಳು ಮತ್ತು ಅವುಗಳ ಪ್ರಸ್ತುತ ದಾಖಲಾದ ಸ್ಥಿತಿಯನ್ನು ಇಲ್ಲಿ ವೀಕ್ಷಿಸಿ.
+            {% else %}
+                View your submitted requests and their currently recorded status.
+            {% endif %}
+        </p>
+
+        <a class="new-request" href="{{ url_for('requests.create_request') }}">
+            {% if kannada %}+ ಹೊಸ ವಿನಂತಿಯನ್ನು ರಚಿಸಿ
+            {% else %}+ Create New Request{% endif %}
+        </a>
+
+    </div>
+
+    <div class="summary">
+
+        <div class="summary-card">
+            <h2>{{ requests|length }}</h2>
+            <p>
+                {% if kannada %}ಒಟ್ಟು ವಿನಂತಿಗಳು{% else %}Total Requests{% endif %}
+            </p>
+        </div>
+
+        <div class="summary-card">
+            <h2>
+                {{ requests|selectattr('status', 'equalto', 'Created')|list|length }}
+            </h2>
+            <p>
+                {% if kannada %}ರಚಿಸಲಾಗಿದೆ{% else %}Created{% endif %}
+            </p>
+        </div>
+
+        <div class="summary-card">
+            <h2>
+                {{ requests|selectattr('status', 'equalto', 'In Progress')|list|length }}
+            </h2>
+            <p>
+                {% if kannada %}ಪ್ರಗತಿಯಲ್ಲಿದೆ{% else %}In Progress{% endif %}
+            </p>
+        </div>
+
+        <div class="summary-card">
+            <h2>
+                {{ requests|selectattr('status', 'equalto', 'Completed')|list|length }}
+            </h2>
+            <p>
+                {% if kannada %}ಪೂರ್ಣಗೊಂಡಿದೆ{% else %}Completed{% endif %}
+            </p>
+        </div>
+
+    </div>
+
+    {% if requests %}
+
+        {% for item in requests %}
+
+        {% set status_class = {
+            'Created': 'status-created',
+            'Pending': 'status-pending',
+            'Approved': 'status-approved',
+            'Rejected': 'status-rejected',
+            'Completed': 'status-completed',
+            'In Progress': 'status-progress',
+            'Under Review': 'status-review'
+        }.get(item.status, 'status-created') %}
+
+        <div class="request">
+
+            <div class="request-header">
+
+                <div>
+                    <h3>{{ item.title }}</h3>
+
+                    <span class="request-id">
+                        {% if kannada %}ವಿನಂತಿ ಸಂಖ್ಯೆ:{% else %}Request ID:{% endif %}
+                        #{{ item.id }}
+                    </span>
+                </div>
+
+                <span class="status {{ status_class }}">
+                    {% if kannada %}
+                        {{ status_names.get(item.status, item.status) }}
+                    {% else %}
+                        {{ item.status }}
+                    {% endif %}
+                </span>
+
+            </div>
+
+            <div class="details">
+
+                <p>
+                    <b>{% if kannada %}ಇಲಾಖೆ:{% else %}Department:{% endif %}</b>
+
+                    {% if kannada %}
+                        {{ department_names.get(item.department, item.department) }}
+                    {% else %}
+                        {{ item.department }}
+                    {% endif %}
+                </p>
+
+                <p>
+                    <b>{% if kannada %}ಸಲ್ಲಿಸಿದ ದಿನಾಂಕ:{% else %}Submitted:{% endif %}</b>
+
+                    {% if item.created_at %}
+                        {{ item.created_at.strftime('%d-%m-%Y %I:%M %p') }}
+                    {% else %}
+                        {% if kannada %}ಲಭ್ಯವಿಲ್ಲ{% else %}Not available{% endif %}
+                    {% endif %}
+                </p>
+
+                <div class="description">
+                    <b>{% if kannada %}ಸಮಸ್ಯೆಯ ವಿವರಣೆ:{% else %}Problem Description:{% endif %}</b>
+
+                    <p>{{ item.description }}</p>
+                </div>
+
+            </div>
+
+            <div class="timeline">
+
+                <div class="timeline-step">
+                    <span class="timeline-dot"></span>
+
+                    {% if kannada %}ವಿನಂತಿ ರಚಿಸಲಾಗಿದೆ{% else %}Request Created{% endif %}
+                </div>
+
+                <div class="timeline-line"></div>
+
+                <div class="timeline-step">
+                    <span class="timeline-dot"></span>
+
+                    {% if item.status == 'Completed' %}
+                        {% if kannada %}ಪೂರ್ಣಗೊಂಡಿದೆ{% else %}Completed{% endif %}
+                    {% elif item.status == 'Rejected' %}
+                        {% if kannada %}ತಿರಸ್ಕರಿಸಲಾಗಿದೆ{% else %}Rejected{% endif %}
+                    {% elif item.status == 'In Progress' %}
+                        {% if kannada %}ಪ್ರಗತಿಯಲ್ಲಿದೆ{% else %}In Progress{% endif %}
+                    {% elif item.status == 'Approved' %}
+                        {% if kannada %}ಅನುಮೋದಿಸಲಾಗಿದೆ{% else %}Approved{% endif %}
+                    {% else %}
+                        {% if kannada %}ಪ್ರಸ್ತುತ ಸ್ಥಿತಿ{% else %}Current Status{% endif %}
+                    {% endif %}
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+
+            <h2>
+                {% if kannada %}
+                    📭 ಯಾವುದೇ ವಿನಂತಿಗಳು ಕಂಡುಬಂದಿಲ್ಲ
+                {% else %}
+                    📭 No Requests Found
+                {% endif %}
+            </h2>
+
+            <p>
+                {% if kannada %}
+                    ನೀವು ಇನ್ನೂ ಯಾವುದೇ ನಾಗರಿಕರ ವಿನಂತಿಯನ್ನು ಸಲ್ಲಿಸಿಲ್ಲ.
+                {% else %}
+                    You haven't created any citizen requests yet.
+                {% endif %}
+            </p>
+
+            <a class="new-request" href="{{ url_for('requests.create_request') }}">
+                {% if kannada %}
+                    ನಿಮ್ಮ ಮೊದಲ ವಿನಂತಿಯನ್ನು ಸಲ್ಲಿಸಿ
+                {% else %}
+                    Create Your First Request
+                {% endif %}
+            </a>
+
+        </div>
+
+    {% endif %}
+
+    <p class="footer-note">
+        NammaNotice — From Government Information to Citizen Action
+    </p>
+
+</main>
+
+</body>
+</html>

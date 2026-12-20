@@ -1,0 +1,432 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Notification Comparison | NammaNotice</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f6fc;
+            color: #26344d;
+        }
+
+        header {
+            background: #174ea6;
+            color: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h2 {
+            margin: 0;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .description {
+            color: #667085;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .comparison-box {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .input-box {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000b;
+        }
+
+        .input-box h3 {
+            color: #174ea6;
+            margin-top: 0;
+        }
+
+        textarea {
+            width: 100%;
+            height: 230px;
+            padding: 14px;
+            border: 1px solid #ccd3df;
+            border-radius: 8px;
+            font-size: 15px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #1765c1;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 13px 22px;
+            background: #1765c1;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #104b91;
+        }
+
+        .clear-button {
+            background: #64748b;
+        }
+
+        .clear-button:hover {
+            background: #475569;
+        }
+
+        .error {
+            background: #fff0f0;
+            color: #c62828;
+            padding: 13px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000b;
+            overflow-wrap: anywhere;
+        }
+
+        .result h2 {
+            color: #174ea6;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            padding: 16px;
+            background: #f5f7fb;
+            border-radius: 9px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            margin: 0 0 7px;
+            font-size: 25px;
+        }
+
+        .stat-card p {
+            margin: 0;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .added {
+            color: #138344;
+        }
+
+        .removed {
+            color: #d22d40;
+        }
+
+        .unchanged {
+            color: #64748b;
+        }
+
+        .diff-line {
+            padding: 7px 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.6;
+        }
+
+        .diff-added {
+            background: #e9f8ef;
+            color: #138344;
+        }
+
+        .diff-removed {
+            background: #fff0f0;
+            color: #c62828;
+        }
+
+        .diff-normal {
+            color: #475569;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+
+        .empty {
+            color: #64748b;
+            padding: 15px;
+            background: #f5f7fb;
+            border-radius: 8px;
+        }
+
+        .footer-note {
+            text-align: center;
+            color: #7b8798;
+            font-size: 12px;
+            margin-top: 25px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                flex-direction: column;
+            }
+
+            main {
+                margin: 15px auto;
+                padding: 12px;
+            }
+
+            .result {
+                padding: 15px;
+            }
+
+            .actions button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🇮🇳 NammaNotice</h2>
+
+    {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard') }}">← Dashboard</a>
+    {% else %}
+        <a href="{{ url_for('home') }}">← Home</a>
+    {% endif %}
+</header>
+
+<main>
+
+    <h1>🔄 Notification Change Comparison</h1>
+
+    <p class="description">
+        Compare old and new government notifications to identify
+        changes in rules, deadlines, benefits and eligibility criteria.
+    </p>
+
+    <form method="POST">
+
+        <div class="comparison-box">
+
+            <div class="input-box">
+
+                <h3>📄 Old Notification</h3>
+
+                <textarea
+                    name="old_text"
+                    placeholder="Paste the old government notification here..."
+                    maxlength="15000"
+                    required>{{ old_text or '' }}</textarea>
+
+            </div>
+
+            <div class="input-box">
+
+                <h3>📄 New Notification</h3>
+
+                <textarea
+                    name="new_text"
+                    placeholder="Paste the new government notification here..."
+                    maxlength="15000"
+                    required>{{ new_text or '' }}</textarea>
+
+            </div>
+
+        </div>
+
+        {% if error %}
+            <div class="error">
+                ⚠️ {{ error }}
+            </div>
+        {% endif %}
+
+        <div class="actions">
+
+            <button type="submit">
+                🔍 Compare Notifications
+            </button>
+
+            <button
+                type="button"
+                class="clear-button"
+                onclick="clearFields()">
+                🗑️ Clear
+            </button>
+
+        </div>
+
+    </form>
+
+    {% if changes is not none and not error %}
+
+    <div class="result">
+
+        <h2>📊 Comparison Results</h2>
+
+        {% if changes %}
+
+            {% set added_count = namespace(value=0) %}
+            {% set removed_count = namespace(value=0) %}
+            {% set unchanged_count = namespace(value=0) %}
+
+            {% for line in changes %}
+                {% if line.startswith('+') and not line.startswith('+++') %}
+                    {% set added_count.value = added_count.value + 1 %}
+                {% elif line.startswith('-') and not line.startswith('---') %}
+                    {% set removed_count.value = removed_count.value + 1 %}
+                {% elif not line.startswith('@@') and not line.startswith('---') and not line.startswith('+++') %}
+                    {% set unchanged_count.value = unchanged_count.value + 1 %}
+                {% endif %}
+            {% endfor %}
+
+            <div class="stats">
+
+                <div class="stat-card">
+                    <h3 class="added">{{ added_count.value }}</h3>
+                    <p>Added Lines</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3 class="removed">{{ removed_count.value }}</h3>
+                    <p>Removed Lines</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3 class="unchanged">{{ unchanged_count.value }}</h3>
+                    <p>Unchanged Context Lines</p>
+                </div>
+
+            </div>
+
+            <div class="legend">
+                <span class="added">🟢 + Added information</span>
+                <span class="removed">🔴 - Removed information</span>
+                <span class="unchanged">⚪ Unchanged context</span>
+            </div>
+
+            <h3>Detailed Changes</h3>
+
+            {% for line in changes %}
+
+                {% if line.startswith('+') and not line.startswith('+++') %}
+
+                    <div class="diff-line diff-added">
+                        {{ line }}
+                    </div>
+
+                {% elif line.startswith('-') and not line.startswith('---') %}
+
+                    <div class="diff-line diff-removed">
+                        {{ line }}
+                    </div>
+
+                {% else %}
+
+                    <div class="diff-line diff-normal">
+                        {{ line }}
+                    </div>
+
+                {% endif %}
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty">
+                <h3>✅ No text differences found!</h3>
+                Both notifications contain identical text.
+            </div>
+
+        {% endif %}
+
+        <p class="footer-note">
+            This feature compares text differences. It does not independently
+            verify whether a government rule has legally changed.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+    <p class="footer-note">
+        NammaNotice — From Government Information to Citizen Action
+    </p>
+
+</main>
+
+<script>
+
+function clearFields() {
+
+    document.querySelector('textarea[name="old_text"]').value = "";
+    document.querySelector('textarea[name="new_text"]').value = "";
+
+    const result = document.querySelector(".result");
+    const error = document.querySelector(".error");
+
+    if (result) result.remove();
+    if (error) error.remove();
+
+}
+
+</script>
+
+</body>
+</html>

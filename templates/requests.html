@@ -1,0 +1,432 @@
+
+<!DOCTYPE html>
+<html lang="{{ 'kn' if session.get('language') == 'Kannada' else 'en' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {{ 'ನಾಗರಿಕರ ವಿನಂತಿ' if session.get('language') == 'Kannada' else 'Citizen Request' }}
+        | NammaNotice
+    </title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5fb;
+            color: #1e293b;
+        }
+
+        nav {
+            background: #174ea6;
+            color: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            color: #174ea6;
+            margin-top: 0;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        label {
+            display: block;
+            margin-top: 20px;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #1769c2;
+            box-shadow: 0 0 0 2px #1769c21a;
+        }
+
+        textarea {
+            min-height: 140px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 22px;
+            border: none;
+            border-radius: 7px;
+            background: #1769c2;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #104b91;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .message {
+            padding: 13px;
+            margin-bottom: 12px;
+            border-radius: 7px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .message.success {
+            background: #e8f7ed;
+            color: #176b36;
+        }
+
+        .message.error {
+            background: #fff0f0;
+            color: #b42318;
+        }
+
+        .message.info {
+            background: #e0f2fe;
+            color: #075985;
+        }
+
+        .notice {
+            background: #fff8df;
+            color: #795c12;
+            padding: 14px;
+            border-radius: 7px;
+            margin-top: 20px;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .character-count {
+            text-align: right;
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 6px;
+        }
+
+        .track-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #1769c2;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .track-link:hover {
+            text-decoration: underline;
+        }
+
+        .steps {
+            background: #f4f7fc;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .steps h3 {
+            color: #174ea6;
+            margin-top: 0;
+            font-size: 16px;
+        }
+
+        .steps p {
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 5px;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                margin: 15px auto;
+                padding: 12px;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% set kannada = session.get('language') == 'Kannada' %}
+
+{% set department_names = {
+    'Education Department': 'ಶಿಕ್ಷಣ ಇಲಾಖೆ',
+    'Higher Education Department': 'ಉನ್ನತ ಶಿಕ್ಷಣ ಇಲಾಖೆ',
+    'Agriculture Department': 'ಕೃಷಿ ಇಲಾಖೆ',
+    'Health and Family Welfare Department': 'ಆರೋಗ್ಯ ಮತ್ತು ಕುಟುಂಬ ಕಲ್ಯಾಣ ಇಲಾಖೆ',
+    'Social Welfare Department': 'ಸಮಾಜ ಕಲ್ಯಾಣ ಇಲಾಖೆ',
+    'Revenue Department': 'ಕಂದಾಯ ಇಲಾಖೆ',
+    'Rural Development and Panchayat Raj': 'ಗ್ರಾಮೀಣಾಭಿವೃದ್ಧಿ ಮತ್ತು ಪಂಚಾಯತ್ ರಾಜ್ ಇಲಾಖೆ',
+    'Women and Child Development Department': 'ಮಹಿಳಾ ಮತ್ತು ಮಕ್ಕಳ ಅಭಿವೃದ್ಧಿ ಇಲಾಖೆ',
+    'Labour and Employment Department': 'ಕಾರ್ಮಿಕ ಮತ್ತು ಉದ್ಯೋಗ ಇಲಾಖೆ',
+    'Housing Department': 'ವಸತಿ ಇಲಾಖೆ',
+    'Urban Development Department': 'ನಗರಾಭಿವೃದ್ಧಿ ಇಲಾಖೆ',
+    'Transport Department': 'ಸಾರಿಗೆ ಇಲಾಖೆ',
+    'Food and Civil Supplies Department': 'ಆಹಾರ ಮತ್ತು ನಾಗರಿಕ ಸರಬರಾಜು ಇಲಾಖೆ',
+    'Energy Department': 'ಇಂಧನ ಇಲಾಖೆ',
+    'Water Resources Department': 'ಜಲಸಂಪನ್ಮೂಲ ಇಲಾಖೆ',
+    'Home Affairs and Police Department': 'ಗೃಹ ಮತ್ತು ಪೊಲೀಸ್ ಇಲಾಖೆ',
+    'Finance Department': 'ಹಣಕಾಸು ಇಲಾಖೆ',
+    'Animal Husbandry Department': 'ಪಶುಸಂಗೋಪನಾ ಇಲಾಖೆ',
+    'Environment and Forest Department': 'ಪರಿಸರ ಮತ್ತು ಅರಣ್ಯ ಇಲಾಖೆ',
+    'Industries and Commerce Department': 'ಕೈಗಾರಿಕೆ ಮತ್ತು ವಾಣಿಜ್ಯ ಇಲಾಖೆ',
+    'Tourism Department': 'ಪ್ರವಾಸೋದ್ಯಮ ಇಲಾಖೆ',
+    'Information Technology Department': 'ಮಾಹಿತಿ ತಂತ್ರಜ್ಞಾನ ಇಲಾಖೆ',
+    'Electricity and Power Services': 'ವಿದ್ಯುತ್ ಸೇವೆಗಳು',
+    'Water Supply and Sanitation': 'ನೀರು ಸರಬರಾಜು ಮತ್ತು ನೈರ್ಮಲ್ಯ',
+    'Public Grievance Services': 'ಸಾರ್ವಜನಿಕ ಕುಂದುಕೊರತೆ ಸೇವೆಗಳು',
+    'Municipal Corporation': 'ಮಹಾನಗರ ಪಾಲಿಕೆ',
+    'District Administration': 'ಜಿಲ್ಲಾಡಳಿತ',
+    'Other Department': 'ಇತರೆ ಇಲಾಖೆ'
+} %}
+
+<nav>
+    <strong>🏛️ NammaNotice</strong>
+
+    <a href="{{ url_for('dashboard') }}">
+        {% if kannada %}← ಮುಖ್ಯ ಪುಟ{% else %}← Dashboard{% endif %}
+    </a>
+</nav>
+
+<div class="container">
+
+    <div class="form-card">
+
+        <h2>
+            {% if kannada %}
+                📝 ನಾಗರಿಕರ ವಿನಂತಿ
+            {% else %}
+                📝 Citizen Request
+            {% endif %}
+        </h2>
+
+        <p class="subtitle">
+            {% if kannada %}
+                ನಿಮ್ಮ ಸಮಸ್ಯೆಯನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ವಿವರಿಸಿ.
+                ಸಂಬಂಧಿತ ಸರ್ಕಾರಿ ಇಲಾಖೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.
+                ನಿಮ್ಮ ವಿನಂತಿಯನ್ನು ಉಳಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಅದರ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಬಹುದು.
+            {% else %}
+                Explain your problem clearly. Select the relevant
+                government department. Your request will be saved
+                so you can track its status.
+            {% endif %}
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('requests.create_request') }}">
+
+            <label for="title">
+                {% if kannada %}ವಿನಂತಿಯ ಶೀರ್ಷಿಕೆ{% else %}Request Title{% endif %}
+            </label>
+
+            <input
+                type="text"
+                id="title"
+                name="title"
+                maxlength="200"
+                placeholder="{% if kannada %}ಉದಾಹರಣೆ: ವಿದ್ಯಾರ್ಥಿವೇತನದ ಹಣ ಪಾವತಿಯಲ್ಲಿ ವಿಳಂಬ{% else %}Example: Scholarship payment delay{% endif %}"
+                required
+            >
+
+            <label for="department">
+                {% if kannada %}ಸರ್ಕಾರಿ ಇಲಾಖೆ{% else %}Government Department{% endif %}
+            </label>
+
+            {% set central_departments = [
+                'Education Department',
+                'Higher Education Department',
+                'Agriculture Department',
+                'Health and Family Welfare Department',
+                'Social Welfare Department',
+                'Revenue Department',
+                'Rural Development and Panchayat Raj',
+                'Women and Child Development Department',
+                'Labour and Employment Department',
+                'Housing Department',
+                'Urban Development Department',
+                'Transport Department',
+                'Food and Civil Supplies Department',
+                'Energy Department',
+                'Water Resources Department',
+                'Home Affairs and Police Department',
+                'Finance Department',
+                'Animal Husbandry Department',
+                'Environment and Forest Department',
+                'Industries and Commerce Department',
+                'Tourism Department',
+                'Information Technology Department'
+            ] %}
+
+            {% set other_departments = [
+                'Electricity and Power Services',
+                'Water Supply and Sanitation',
+                'Public Grievance Services',
+                'Municipal Corporation',
+                'District Administration',
+                'Other Department'
+            ] %}
+
+            <select id="department" name="department" required>
+
+                <option value="">
+                    {% if kannada %}ಇಲಾಖೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ{% else %}Select Department{% endif %}
+                </option>
+
+                <optgroup label="{% if kannada %}ಕೇಂದ್ರ ಮತ್ತು ರಾಜ್ಯ ಸೇವೆಗಳು{% else %}Central and State Services{% endif %}">
+
+                    {% for dept in central_departments %}
+                        <option value="{{ dept }}">
+                            {{ department_names.get(dept, dept) if kannada else dept }}
+                        </option>
+                    {% endfor %}
+
+                </optgroup>
+
+                <optgroup label="{% if kannada %}ಇತರೆ ಸೇವೆಗಳು{% else %}Other Services{% endif %}">
+
+                    {% for dept in other_departments %}
+                        <option value="{{ dept }}">
+                            {{ department_names.get(dept, dept) if kannada else dept }}
+                        </option>
+                    {% endfor %}
+
+                </optgroup>
+
+            </select>
+
+            <label for="description">
+                {% if kannada %}ನಿಮ್ಮ ಸಮಸ್ಯೆಯನ್ನು ವಿವರಿಸಿ{% else %}Describe Your Problem{% endif %}
+            </label>
+
+            <textarea
+                id="description"
+                name="description"
+                maxlength="5000"
+                placeholder="{% if kannada %}ನಿಮ್ಮ ಸಮಸ್ಯೆಯನ್ನು ಇಲ್ಲಿ ವಿವರಿಸಿ...{% else %}Explain your issue here...{% endif %}"
+                required
+            ></textarea>
+
+            <div class="character-count">
+                <span id="charCount">0</span> / 5000
+            </div>
+
+            <button type="submit" id="submitButton">
+                {% if kannada %}ವಿನಂತಿಯನ್ನು ಸಲ್ಲಿಸಿ →{% else %}Submit Request →{% endif %}
+            </button>
+
+        </form>
+
+        <div class="notice">
+            {% if kannada %}
+                <strong>ಗಮನಿಸಿ:</strong>
+                ನಿಮ್ಮ ವಿನಂತಿಯನ್ನು NammaNotice ನಲ್ಲಿ ಸ್ಥಿತಿ ಪರಿಶೀಲನೆಗಾಗಿ ಉಳಿಸಲಾಗುತ್ತದೆ.
+                ಇದು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಸರ್ಕಾರಿ ಇಲಾಖೆಗೆ ಸಲ್ಲಿಕೆಯಾಗುವುದಿಲ್ಲ.
+            {% else %}
+                <strong>Important:</strong>
+                Your request is saved in NammaNotice for tracking.
+                It is not automatically submitted to a government department.
+            {% endif %}
+        </div>
+
+        <div class="steps">
+
+            <h3>
+                {% if kannada %}📌 ವಿನಂತಿ ಪ್ರಕ್ರಿಯೆ{% else %}📌 How Request Tracking Works{% endif %}
+            </h3>
+
+            {% if kannada %}
+                <p>1. ನಿಮ್ಮ ಸಮಸ್ಯೆಯನ್ನು ವಿವರಿಸಿ ವಿನಂತಿಯನ್ನು ಸಲ್ಲಿಸಿ.</p>
+                <p>2. ನಿಮ್ಮ ವಿನಂತಿ NammaNotice ನಲ್ಲಿ ಉಳಿಯುತ್ತದೆ.</p>
+                <p>3. Track Requests ಪುಟದಲ್ಲಿ ನಿಮ್ಮ ವಿನಂತಿಯನ್ನು ವೀಕ್ಷಿಸಿ.</p>
+                <p>4. ವಿನಂತಿಯ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.</p>
+            {% else %}
+                <p>1. Describe your problem and submit the request.</p>
+                <p>2. Your request is saved in NammaNotice.</p>
+                <p>3. Open the Track Requests page to view it.</p>
+                <p>4. Check the current request status.</p>
+            {% endif %}
+
+        </div>
+
+        <a class="track-link" href="{{ url_for('requests.track_requests') }}">
+            {% if kannada %}ನನ್ನ ವಿನಂತಿಗಳನ್ನು ವೀಕ್ಷಿಸಿ →{% else %}View My Requests →{% endif %}
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+
+const description = document.getElementById("description");
+const charCount = document.getElementById("charCount");
+
+description.addEventListener("input", function() {
+    charCount.textContent = description.value.length;
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,546 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Government Assistant | NammaNotice</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f2f5fc;
+            color: #17233c;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #173b83, #536fe8);
+            color: white;
+            padding: 28px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0 0 10px;
+        }
+
+        .panel {
+            background: white;
+            padding: 22px;
+            margin-top: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px #0000000c;
+        }
+
+        .voice-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccd4e5;
+            border-radius: 9px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        button {
+            border: none;
+            border-radius: 9px;
+            padding: 13px 18px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .start { background: #16834b; }
+        .stop { background: #d83242; }
+        .mic { background: #315edb; }
+        .send { background: #173b83; }
+        .clear { background: #697386; }
+
+        #status {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 9px;
+            background: #edf2ff;
+            color: #25458f;
+            font-weight: bold;
+        }
+
+        .chat {
+            margin-top: 20px;
+        }
+
+        .message {
+            padding: 14px;
+            margin: 12px 0;
+            border-radius: 12px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .user {
+            background: #e6edff;
+            margin-left: 35px;
+        }
+
+        .bot {
+            background: #e8f7ed;
+            margin-right: 35px;
+        }
+
+        .message strong {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .small {
+            color: #647087;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                margin: 10px auto;
+                padding: 12px;
+            }
+
+            .voice-controls button {
+                flex: 1 1 100%;
+            }
+
+            .user, .bot {
+                margin-left: 0;
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>🎙️ NammaNotice Voice Assistant</h1>
+        <p>Ask government-related questions using your voice.</p>
+        <p>English • ಕನ್ನಡ • हिंदी</p>
+    </div>
+
+    <div class="panel">
+        <h2>Voice Conversation Settings</h2>
+
+        <label for="language">Select Language</label>
+        <select id="language">
+            <option value="en-IN">English</option>
+            <option value="kn-IN">Kannada</option>
+            <option value="hi-IN">Hindi</option>
+        </select>
+
+        <div class="voice-controls">
+            <button class="start" id="startMode">
+                ▶ Start Voice Conversation
+            </button>
+
+            <button class="stop" id="stopMode">
+                ■ Stop Conversation
+            </button>
+
+            <button class="mic" id="micButton">
+                🎤 Speak Once
+            </button>
+        </div>
+
+        <div id="status">Status: Ready</div>
+
+        <p class="small">
+            Start Voice Conversation to talk hands-free.
+            The assistant listens again after speaking its answer.
+            Click Stop Conversation whenever you want to end.
+        </p>
+    </div>
+
+    <div class="panel">
+        <h2>Type Your Question</h2>
+
+        <textarea id="question"
+            placeholder="Example: What scholarships are available for students?"></textarea>
+
+        <div class="voice-controls">
+            <button class="send" id="sendButton">Send Question</button>
+            <button class="clear" id="clearButton">Clear Chat</button>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Conversation</h2>
+        <div class="chat" id="chat">
+            <p class="small">Your questions and assistant answers will appear here.</p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const languageSelect = document.getElementById("language");
+    const statusBox = document.getElementById("status");
+    const chat = document.getElementById("chat");
+    const questionBox = document.getElementById("question");
+
+    const startButton = document.getElementById("startMode");
+    const stopButton = document.getElementById("stopMode");
+    const micButton = document.getElementById("micButton");
+    const sendButton = document.getElementById("sendButton");
+    const clearButton = document.getElementById("clearButton");
+
+    let recognition = null;
+    let voiceMode = false;
+    let isListening = false;
+    let isSpeaking = false;
+    let isProcessing = false;
+    let restartTimer = null;
+    let restartAllowed = false;
+    let manualStop = false;
+
+    function setStatus(message) {
+        statusBox.textContent = "Status: " + message;
+    }
+
+    function addMessage(sender, message) {
+        const div = document.createElement("div");
+        div.className = "message " + sender;
+
+        const heading = document.createElement("strong");
+        heading.textContent =
+            sender === "user" ? "You:" : "NammaNotice Assistant:";
+
+        const content = document.createElement("div");
+        content.textContent = message;
+
+        div.appendChild(heading);
+        div.appendChild(content);
+
+        chat.appendChild(div);
+        chat.scrollTop = chat.scrollHeight;
+    }
+
+    function createRecognition() {
+        if (!SpeechRecognition) {
+            setStatus("Speech recognition is not supported. Please use Chrome or Edge.");
+            return null;
+        }
+
+        const instance = new SpeechRecognition();
+
+        instance.lang = languageSelect.value;
+        instance.continuous = false;
+        instance.interimResults = false;
+        instance.maxAlternatives = 1;
+
+        instance.onstart = function() {
+            isListening = true;
+            setStatus("Listening... Speak now.");
+        };
+
+        instance.onresult = async function(event) {
+            const spokenText =
+                event.results[0][0].transcript.trim();
+
+            if (!spokenText) return;
+
+            questionBox.value = spokenText;
+
+            addMessage("user", spokenText);
+
+            await askAssistant(spokenText);
+        };
+
+        instance.onerror = function(event) {
+            isListening = false;
+
+            if (event.error === "not-allowed") {
+                stopVoiceMode();
+                setStatus("Microphone permission denied. Allow microphone access.");
+            } else if (event.error === "no-speech") {
+                setStatus("No speech detected. Listening again...");
+            } else {
+                setStatus("Voice error: " + event.error);
+            }
+        };
+
+        instance.onend = function() {
+            isListening = false;
+
+            if (voiceMode && restartAllowed &&
+                !isSpeaking && !isProcessing) {
+                scheduleListening();
+            }
+        };
+
+        return instance;
+    }
+
+    function startListening() {
+        if (!SpeechRecognition) {
+            setStatus("Use Google Chrome or Microsoft Edge for voice recognition.");
+            return;
+        }
+
+        if (isListening || isSpeaking || isProcessing) return;
+
+        if (recognition) {
+            try {
+                recognition.abort();
+            } catch (error) {}
+        }
+
+        recognition = createRecognition();
+
+        if (!recognition) return;
+
+        try {
+            recognition.start();
+        } catch (error) {
+            setStatus("Could not start microphone. Try again.");
+        }
+    }
+
+    function scheduleListening() {
+        clearTimeout(restartTimer);
+
+        if (!voiceMode || !restartAllowed) return;
+
+        restartTimer = setTimeout(function() {
+            if (voiceMode && !isSpeaking && !isProcessing) {
+                startListening();
+            }
+        }, 800);
+    }
+
+    function speakAnswer(answer) {
+        if (!("speechSynthesis" in window)) {
+            setStatus("Speech output is not supported by this browser.");
+            return;
+        }
+
+        window.speechSynthesis.cancel();
+
+        const speech = new SpeechSynthesisUtterance(answer);
+        speech.lang = languageSelect.value;
+        speech.rate = 0.95;
+        speech.pitch = 1;
+
+        speech.onstart = function() {
+            isSpeaking = true;
+            setStatus("Assistant is speaking...");
+        };
+
+        speech.onend = function() {
+            isSpeaking = false;
+
+            if (voiceMode && restartAllowed) {
+                setStatus("Answer completed. Listening for your next question...");
+                scheduleListening();
+            } else {
+                setStatus("Answer completed.");
+            }
+        };
+
+        speech.onerror = function() {
+            isSpeaking = false;
+
+            if (voiceMode && restartAllowed) {
+                scheduleListening();
+            } else {
+                setStatus("Could not play voice answer.");
+            }
+        };
+
+        window.speechSynthesis.speak(speech);
+    }
+
+    async function askAssistant(message) {
+        if (!message || isProcessing) return;
+
+        isProcessing = true;
+        isListening = false;
+        clearTimeout(restartTimer);
+
+        if (recognition) {
+            try {
+                recognition.abort();
+            } catch (error) {}
+        }
+
+        setStatus("Thinking... Please wait.");
+
+        try {
+            const response = await fetch(
+                "{{ url_for('assistant.ai_assistant') }}",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        message: message
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.error || "Assistant request failed.");
+            }
+
+            const answer = data.answer || "Sorry, I could not generate an answer.";
+
+            addMessage("bot", answer);
+            questionBox.value = "";
+
+            isProcessing = false;
+
+            if (voiceMode) {
+                speakAnswer(answer);
+            } else {
+                setStatus("Answer received.");
+            }
+
+        } catch (error) {
+            isProcessing = false;
+            addMessage("bot", "Error: " + error.message);
+            setStatus("Could not connect to the AI assistant.");
+
+            if (voiceMode) {
+                scheduleListening();
+            }
+        }
+    }
+
+    function startVoiceMode() {
+        if (!SpeechRecognition) {
+            setStatus("Please open this page in Chrome or Edge.");
+            return;
+        }
+
+        voiceMode = true;
+        restartAllowed = true;
+        manualStop = false;
+
+        setStatus("Starting voice conversation...");
+
+        startListening();
+    }
+
+    function stopVoiceMode() {
+        voiceMode = false;
+        restartAllowed = false;
+        manualStop = true;
+
+        clearTimeout(restartTimer);
+
+        if (recognition) {
+            try {
+                recognition.abort();
+            } catch (error) {}
+        }
+
+        window.speechSynthesis.cancel();
+
+        isListening = false;
+        isSpeaking = false;
+
+        setStatus("Voice conversation stopped.");
+    }
+
+    startButton.addEventListener("click", function() {
+        startVoiceMode();
+    });
+
+    stopButton.addEventListener("click", function() {
+        stopVoiceMode();
+    });
+
+    micButton.addEventListener("click", function() {
+        stopVoiceMode();
+        startListening();
+    });
+
+    sendButton.addEventListener("click", function() {
+        const message = questionBox.value.trim();
+
+        if (!message) {
+            setStatus("Please enter a question.");
+            return;
+        }
+
+        askAssistant(message);
+    });
+
+    questionBox.addEventListener("keydown", function(event) {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            sendButton.click();
+        }
+    });
+
+    languageSelect.addEventListener("change", function() {
+        if (voiceMode) {
+            stopVoiceMode();
+            setStatus("Language changed. Start voice conversation again.");
+        }
+    });
+
+    clearButton.addEventListener("click", async function() {
+        stopVoiceMode();
+
+        try {
+            await fetch("{{ url_for('assistant.clear_chat') }}", {
+                method: "POST"
+            });
+
+            chat.innerHTML =
+                "<p class='small'>Chat cleared. Ask a new question!</p>";
+
+            setStatus("Chat cleared.");
+
+        } catch (error) {
+            setStatus("Unable to clear chat.");
+        }
+    });
+</script>
+
+</body>
+</html>

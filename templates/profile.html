@@ -1,0 +1,451 @@
+
+<!DOCTYPE html>
+<html lang="{{ 'kn' if session.get('language') == 'Kannada' else 'en' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | NammaNotice</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f6fc;
+            color: #26344d;
+        }
+
+        header {
+            background: #174ea6;
+            color: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .intro {
+            margin-bottom: 25px;
+        }
+
+        .intro p {
+            color: #667085;
+            line-height: 1.6;
+        }
+
+        .form-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px #0000000b;
+        }
+
+        .form-section h2 {
+            color: #174ea6;
+            margin-top: 0;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e5eaf2;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #344054;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d0d5dd;
+            border-radius: 7px;
+            outline: none;
+            font-size: 14px;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #1765c1;
+            box-shadow: 0 0 0 2px #1765c120;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .save-btn {
+            background: #1765c1;
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .save-btn:hover {
+            background: #104b91;
+        }
+
+        .notice {
+            background: #eaf3ff;
+            color: #174ea6;
+            padding: 14px;
+            border-radius: 8px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .flash {
+            padding: 12px 15px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        .flash.success {
+            background: #e5f7eb;
+            color: #176b37;
+        }
+
+        .flash.error, .flash.danger {
+            background: #ffe4e6;
+            color: #be123c;
+        }
+
+        .flash.warning {
+            background: #fff4d6;
+            color: #946200;
+        }
+
+        .required {
+            color: #dc2626;
+        }
+
+        @media(max-width: 650px) {
+            main {
+                padding: 12px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-section {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% set kannada = session.get('language') == 'Kannada' %}
+
+<header>
+    <h2>🇮🇳 NammaNotice</h2>
+
+    <a href="{{ url_for('dashboard') }}">
+        {% if kannada %}← ಮುಖ್ಯ ಪುಟ{% else %}← Dashboard{% endif %}
+    </a>
+</header>
+
+<main>
+
+    <div class="intro">
+        <h1>
+            {% if kannada %}👤 ನನ್ನ ಪ್ರೊಫೈಲ್
+            {% else %}👤 My Profile{% endif %}
+        </h1>
+
+        <p>
+            {% if kannada %}
+                ನಿಮ್ಮ ವೈಯಕ್ತಿಕ, ವಿಳಾಸ ಮತ್ತು ಶಿಕ್ಷಣದ ವಿವರಗಳನ್ನು ಒಮ್ಮೆ ಉಳಿಸಿ.
+                ವಿದ್ಯಾರ್ಥಿವೇತನ ಅರ್ಜಿಗಳಲ್ಲಿ ಈ ವಿವರಗಳನ್ನು ಮತ್ತೆ ಬಳಸಬಹುದು.
+            {% else %}
+                Save your personal, address and education details once.
+                These details can be reused in scholarship applications.
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="notice">
+        {% if kannada %}
+            💡 ನಿಮ್ಮ ವಿವರಗಳನ್ನು ಸರಿಯಾಗಿ ನಮೂದಿಸಿ. ವಿದ್ಯಾರ್ಥಿವೇತನ ಅರ್ಹತೆಯನ್ನು
+            ಪರಿಶೀಲಿಸಲು ಈ ಮಾಹಿತಿಯನ್ನು ಬಳಸಲಾಗುತ್ತದೆ.
+        {% else %}
+            💡 Enter accurate details. This information will be used to
+            check your eligibility for available scholarships.
+        {% endif %}
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('auth.profile') }}">
+
+        <!-- PERSONAL DETAILS -->
+        <section class="form-section">
+
+            <h2>
+                {% if kannada %}1. ವೈಯಕ್ತಿಕ ವಿವರಗಳು
+                {% else %}1. Personal Details{% endif %}
+            </h2>
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>{% if kannada %}ಹೆಸರು{% else %}Full Name{% endif %}</label>
+                    <input type="text" value="{{ user.name }}" disabled>
+                </div>
+
+                <div class="field">
+                    <label>Email</label>
+                    <input type="email" value="{{ user.email }}" disabled>
+                </div>
+
+                <div class="field">
+                    <label>
+                        {% if kannada %}ಜನ್ಮ ದಿನಾಂಕ{% else %}Date of Birth{% endif %}
+                        <span class="required">*</span>
+                    </label>
+                    <input type="date" name="date_of_birth"
+                           value="{{ user.date_of_birth or '' }}" required>
+                </div>
+
+                <div class="field">
+                    <label>
+                        {% if kannada %}ಲಿಂಗ{% else %}Gender{% endif %}
+                        <span class="required">*</span>
+                    </label>
+                    <select name="gender" required>
+                        <option value="">Select</option>
+                        <option value="Female" {% if user.gender == 'Female' %}selected{% endif %}>Female</option>
+                        <option value="Male" {% if user.gender == 'Male' %}selected{% endif %}>Male</option>
+                        <option value="Other" {% if user.gender == 'Other' %}selected{% endif %}>Other</option>
+                        <option value="Prefer not to say" {% if user.gender == 'Prefer not to say' %}selected{% endif %}>Prefer not to say</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>
+                        {% if kannada %}ಮೊಬೈಲ್ ಸಂಖ್ಯೆ{% else %}Mobile Number{% endif %}
+                        <span class="required">*</span>
+                    </label>
+                    <input type="tel" name="phone" maxlength="15"
+                           value="{{ user.phone or '' }}"
+                           pattern="[0-9]{10,15}" required>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ADDRESS DETAILS -->
+        <section class="form-section">
+
+            <h2>
+                {% if kannada %}2. ವಿಳಾಸದ ವಿವರಗಳು
+                {% else %}2. Address Details{% endif %}
+            </h2>
+
+            <div class="form-grid">
+
+                <div class="field full">
+                    <label>
+                        {% if kannada %}ಪೂರ್ಣ ವಿಳಾಸ{% else %}Full Address{% endif %}
+                        <span class="required">*</span>
+                    </label>
+                    <textarea name="address" required>{{ user.address or '' }}</textarea>
+                </div>
+
+                <div class="field">
+                    <label>{% if kannada %}ಗ್ರಾಮ / ನಗರ{% else %}Village / City{% endif %}</label>
+                    <input type="text" name="village_city"
+                           value="{{ user.village_city or '' }}" required>
+                </div>
+
+                <div class="field">
+                    <label>{% if kannada %}ತಾಲೂಕು{% else %}Taluk{% endif %}</label>
+                    <input type="text" name="taluk"
+                           value="{{ user.taluk or '' }}">
+                </div>
+
+                <div class="field">
+                    <label>{% if kannada %}ಜಿಲ್ಲೆ{% else %}District{% endif %}</label>
+                    <input type="text" name="district"
+                           value="{{ user.district or '' }}" required>
+                </div>
+
+                <div class="field">
+                    <label>{% if kannada %}ರಾಜ್ಯ{% else %}State{% endif %}</label>
+                    <input type="text" name="state"
+                           value="{{ user.state or '' }}" required>
+                </div>
+
+                <div class="field">
+                    <label>{% if kannada %}ಪಿನ್ ಕೋಡ್{% else %}PIN Code{% endif %}</label>
+                    <input type="text" name="pincode" maxlength="6"
+                           value="{{ user.pincode or '' }}"
+                           pattern="[0-9]{6}" required>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- EDUCATION DETAILS -->
+        <section class="form-section">
+
+            <h2>
+                {% if kannada %}3. ಶಿಕ್ಷಣದ ವಿವರಗಳು
+                {% else %}3. Education Details{% endif %}
+            </h2>
+
+            <div class="form-grid">
+
+                <div class="field full">
+                    <label>
+                        {% if kannada %}ಕಾಲೇಜಿನ ಹೆಸರು{% else %}College Name{% endif %}
+                    </label>
+                    <input type="text" name="college_name"
+                           value="{{ user.college_name or '' }}" required>
+                </div>
+
+                <div class="field full">
+                    <label>
+                        {% if kannada %}ವಿಶ್ವವಿದ್ಯಾಲಯ{% else %}University{% endif %}
+                    </label>
+                    <input type="text" name="university"
+                           value="{{ user.university or '' }}">
+                </div>
+
+                <div class="field">
+                    <label>
+                        {% if kannada %}ಕೋರ್ಸ್{% else %}Course{% endif %}
+                    </label>
+                    <input type="text" name="course"
+                           value="{{ user.course or '' }}" required
+                           placeholder="Example: B.E. Computer Science">
+                </div>
+
+                <div class="field">
+                    <label>
+                        {% if kannada %}ಪ್ರಸ್ತುತ ವರ್ಷ{% else %}Current Year{% endif %}
+                    </label>
+                    <select name="current_year" required>
+                        <option value="">Select Year</option>
+                        {% for year in ['1st Year', '2nd Year', '3rd Year', '4th Year', '5th Year', 'Other'] %}
+                            <option value="{{ year }}"
+                                {% if user.current_year == year %}selected{% endif %}>
+                                {{ year }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>
+                        {% if kannada %}ಹಿಂದಿನ ವರ್ಷದ ಅಂಕಗಳು (%) {% else %}Previous Marks (%) {% endif %}
+                    </label>
+                    <input type="number" name="previous_percentage"
+                           min="0" max="100" step="0.01"
+                           value="{{ user.previous_percentage if user.previous_percentage is not none else '' }}">
+                </div>
+
+                <div class="field">
+                    <label>CGPA (out of 10)</label>
+                    <input type="number" name="cgpa"
+                           min="0" max="10" step="0.01"
+                           value="{{ user.cgpa if user.cgpa is not none else '' }}">
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ELIGIBILITY DETAILS -->
+        <section class="form-section">
+
+            <h2>
+                {% if kannada %}4. ವಿದ್ಯಾರ್ಥಿವೇತನ ಅರ್ಹತಾ ವಿವರಗಳು
+                {% else %}4. Scholarship Eligibility Details{% endif %}
+            </h2>
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>
+                        {% if kannada %}ಕುಟುಂಬದ ವಾರ್ಷಿಕ ಆದಾಯ (₹){% else %}Annual Family Income (₹){% endif %}
+                        <span class="required">*</span>
+                    </label>
+                    <input type="number" name="annual_family_income"
+                           min="0" step="1"
+                           value="{{ user.annual_family_income if user.annual_family_income is not none else '' }}"
+                           required>
+                </div>
+
+                <div class="field">
+                    <label>
+                        {% if kannada %}ವರ್ಗ{% else %}Social Category{% endif %}
+                    </label>
+                    <select name="social_category">
+                        <option value="">Select Category</option>
+                        {% for category in ['General', 'OBC', 'SC', 'ST', 'EWS', 'Other'] %}
+                            <option value="{{ category }}"
+                                {% if user.social_category == category %}selected{% endif %}>
+                                {{ category }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+        </section>
+
+        <button class="save-btn" type="submit">
+            {% if kannada %}💾 ವಿವರಗಳನ್ನು ಉಳಿಸಿ
+            {% else %}💾 Save Profile{% endif %}
+        </button>
+
+    </form>
+
+</main>
+
+</body>
+</html>

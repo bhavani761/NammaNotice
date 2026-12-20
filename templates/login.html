@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NammaNotice - Login</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #172554, #2563eb);
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px;
+            background: white;
+            padding: 38px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px #00000025;
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 27px;
+            font-weight: bold;
+            color: #172554;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #172554;
+            font-size: 26px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 28px;
+            line-height: 1.6;
+        }
+
+        label {
+            display: block;
+            margin: 16px 0 8px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px #2563eb15;
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .password-container input {
+            padding-right: 75px;
+        }
+
+        .show-password {
+            position: absolute;
+            right: 10px;
+            top: 9px;
+            width: auto;
+            margin: 0;
+            padding: 6px;
+            background: transparent;
+            color: #2563eb;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #172554;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .message.success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .message.warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .message.info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 22px;
+            line-height: 2.2;
+            color: #64748b;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .language-links {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 14px;
+        }
+
+        @media(max-width: 480px) {
+            .container {
+                padding: 28px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% set kn = session.get('language', 'English') == 'Kannada' %}
+
+<div class="container">
+
+    <div class="logo">🇮🇳 NammaNotice</div>
+
+    <h1>
+        {% if kn %}ಮತ್ತೆ ಸ್ವಾಗತ{% else %}Welcome Back!{% endif %}
+    </h1>
+
+    <p class="subtitle">
+        {% if kn %}
+            ನಿಮ್ಮ ನಾಗರಿಕ ಖಾತೆಗೆ ಲಾಗಿನ್ ಮಾಡಿ.
+        {% else %}
+            Login to your citizen account and access
+            your personalized government information.
+        {% endif %}
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}">
+
+        <label>
+            {% if kn %}ಇಮೇಲ್ ವಿಳಾಸ{% else %}Email Address{% endif %}
+        </label>
+
+        <input
+            type="email"
+            name="email"
+            placeholder="{% if kn %}ನಿಮ್ಮ ಇಮೇಲ್ ನಮೂದಿಸಿ{% else %}Enter your email{% endif %}"
+            autocomplete="email"
+            required
+        >
+
+        <label>
+            {% if kn %}ಪಾಸ್‌ವರ್ಡ್{% else %}Password{% endif %}
+        </label>
+
+        <div class="password-container">
+
+            <input
+                type="password"
+                name="password"
+                id="password"
+                placeholder="{% if kn %}ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ{% else %}Enter your password{% endif %}"
+                autocomplete="current-password"
+                required
+            >
+
+            <button
+                type="button"
+                class="show-password"
+                id="toggleBtn"
+                onclick="togglePassword()">
+                Show
+            </button>
+
+        </div>
+
+        <button type="submit">
+            {% if kn %}ಲಾಗಿನ್ ಮಾಡಿ{% else %}Login to Account{% endif %}
+        </button>
+
+    </form>
+
+    <div class="links">
+
+        {% if kn %}
+            ಖಾತೆ ಇಲ್ಲವೇ?
+        {% else %}
+            Don't have an account?
+        {% endif %}
+
+        <a href="{{ url_for('auth.register') }}">
+            {% if kn %}ನೋಂದಣಿ ಮಾಡಿ{% else %}Register{% endif %}
+        </a>
+
+        <br>
+
+        <a href="{{ url_for('home') }}">
+            ← {% if kn %}ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ{% else %}Back to Home{% endif %}
+        </a>
+
+    </div>
+
+    <div class="language-links">
+
+        <a href="{{ url_for('language.set_language', language='English') }}">
+            English
+        </a>
+
+        |
+
+        <a href="{{ url_for('language.set_language', language='Kannada') }}">
+            ಕನ್ನಡ
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+    function togglePassword() {
+
+        const password = document.getElementById("password");
+        const button = document.getElementById("toggleBtn");
+
+        if (password.type === "password") {
+            password.type = "text";
+            button.textContent = "Hide";
+        } else {
+            password.type = "password";
+            button.textContent = "Show";
+        }
+    }
+</script>
+
+</body>
+</html>

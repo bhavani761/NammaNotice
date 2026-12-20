@@ -1,0 +1,629 @@
+
+<!DOCTYPE html>
+<html lang="{{ 'kn' if session.get('language') == 'Kannada' else 'en' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Government Schemes | NammaNotice</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f6fc;
+            color: #26344d;
+        }
+
+        header {
+            background: #174ea6;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        main {
+            padding: 35px 7%;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .subtitle {
+            color: #667085;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .alert-section {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            margin-bottom: 28px;
+            box-shadow: 0 3px 12px #0000000b;
+        }
+
+        .alert-section h2 {
+            color: #174ea6;
+            margin-top: 0;
+        }
+
+        .alert-card {
+            padding: 15px;
+            border-radius: 9px;
+            margin: 12px 0;
+            border-left: 5px solid;
+            background: #f8fafc;
+        }
+
+        .alert-card h3 {
+            margin: 0 0 8px;
+        }
+
+        .alert-card p {
+            margin: 5px 0;
+            line-height: 1.5;
+        }
+
+        .alert-card a {
+            display: inline-block;
+            margin-top: 8px;
+            color: #174ea6;
+            font-weight: bold;
+        }
+
+        .expired {
+            border-color: #dc3545;
+            background: #fff0f0;
+        }
+
+        .closing {
+            border-color: #e68a00;
+            background: #fff7e8;
+        }
+
+        .upcoming {
+            border-color: #2878cf;
+            background: #eef6ff;
+        }
+
+        .open {
+            border-color: #16834a;
+            background: #edfff3;
+        }
+
+        .not-published {
+            border-color: #858b98;
+            background: #f1f2f4;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .badge-expired {
+            background: #ffe0e0;
+            color: #b42318;
+        }
+
+        .badge-closing {
+            background: #fff0d2;
+            color: #995700;
+        }
+
+        .badge-upcoming {
+            background: #dceeff;
+            color: #17549a;
+        }
+
+        .badge-open {
+            background: #d9f8e5;
+            color: #13713b;
+        }
+
+        .badge-unknown {
+            background: #e9ebef;
+            color: #505968;
+        }
+
+        .scheme {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px #0000000b;
+            border-left: 5px solid #1765c1;
+        }
+
+        .scheme h2 {
+            color: #174ea6;
+            margin-top: 0;
+        }
+
+        .scheme h4 {
+            color: #174ea6;
+            margin-bottom: 6px;
+        }
+
+        .scheme p {
+            line-height: 1.7;
+            color: #596579;
+            margin-top: 5px;
+        }
+
+        .criteria {
+            background: #f5f8ff;
+            padding: 15px;
+            border-radius: 9px;
+            margin: 15px 0;
+        }
+
+        .criteria h3 {
+            color: #174ea6;
+            margin-top: 0;
+        }
+
+        .criteria-item {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 8px 0;
+        }
+
+        .criteria-item:last-child {
+            border-bottom: none;
+        }
+
+        .criteria-item strong {
+            color: #26344d;
+        }
+
+        .deadline-box {
+            padding: 15px;
+            border-radius: 9px;
+            margin: 15px 0;
+        }
+
+        .deadline-box h3 {
+            margin-top: 0;
+        }
+
+        .official-link,
+        .eligibility-link {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 12px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+            color: white;
+        }
+
+        .official-link {
+            background: #1765c1;
+        }
+
+        .official-link:hover {
+            background: #103f87;
+        }
+
+        .eligibility-link {
+            background: #16834a;
+            margin-right: 8px;
+        }
+
+        .eligibility-link:hover {
+            background: #106638;
+        }
+
+        .notice {
+            background: #fff8e6;
+            border-left: 4px solid #e6a700;
+            padding: 12px;
+            border-radius: 6px;
+            color: #715414;
+            line-height: 1.6;
+            margin-top: 15px;
+        }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+            color: #667085;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            main {
+                padding: 25px 4%;
+            }
+
+            .scheme {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% set kannada = session.get('language') == 'Kannada' %}
+
+{% set names = {
+    'PM-KISAN': 'ಪಿಎಂ ಕಿಸಾನ್',
+    'Pradhan Mantri Fasal Bima Yojana': 'ಪ್ರಧಾನ ಮಂತ್ರಿ ಫಸಲ್ ಬಿಮಾ ಯೋಜನೆ',
+    'Soil Health Card Scheme': 'ಮಣ್ಣಿನ ಆರೋಗ್ಯ ಕಾರ್ಡ್ ಯೋಜನೆ',
+    'Kisan Credit Card': 'ಕಿಸಾನ್ ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್',
+    'Agriculture Infrastructure Fund': 'ಕೃಷಿ ಮೂಲಸೌಕರ್ಯ ನಿಧಿ',
+    'PM-KUSUM Scheme': 'ಪಿಎಂ ಕುಸುಮ್ ಯೋಜನೆ',
+    'Atal Vayo Abhyuday Yojana': 'ಅಟಲ್ ವಯೋ ಅಭ್ಯುದಯ ಯೋಜನೆ',
+    'Indira Gandhi National Old Age Pension Scheme': 'ಇಂದಿರಾ ಗಾಂಧಿ ರಾಷ್ಟ್ರೀಯ ವೃದ್ಧಾಪ್ಯ ಪಿಂಚಣಿ ಯೋಜನೆ',
+    'Jeevan Pramaan': 'ಜೀವನ್ ಪ್ರಮಾಣ್',
+    'Senior Citizen Welfare Services': 'ಹಿರಿಯ ನಾಗರಿಕರ ಕಲ್ಯಾಣ ಸೇವೆಗಳು',
+    'National Social Assistance Programme': 'ರಾಷ್ಟ್ರೀಯ ಸಾಮಾಜಿಕ ನೆರವು ಕಾರ್ಯಕ್ರಮ',
+    'Rashtriya Vayoshri Yojana': 'ರಾಷ್ಟ್ರೀಯ ವಯೋಶ್ರೀ ಯೋಜನೆ',
+    'Udyam Registration': 'ಉದ್ಯಮ್ ನೋಂದಣಿ',
+    "Prime Minister's Employment Generation Programme": 'ಪ್ರಧಾನ ಮಂತ್ರಿಗಳ ಉದ್ಯೋಗ ಸೃಜನ ಕಾರ್ಯಕ್ರಮ',
+    'Pradhan Mantri MUDRA Yojana': 'ಪ್ರಧಾನ ಮಂತ್ರಿ ಮುದ್ರಾ ಯೋಜನೆ',
+    'Stand-Up India': 'ಸ್ಟ್ಯಾಂಡ್ ಅಪ್ ಇಂಡಿಯಾ',
+    'Startup India Initiative': 'ಸ್ಟಾರ್ಟ್‌ಅಪ್ ಇಂಡಿಯಾ ಉಪಕ್ರಮ',
+    'Credit Guarantee Scheme for Micro and Small Enterprises': 'ಸೂಕ್ಷ್ಮ ಮತ್ತು ಸಣ್ಣ ಉದ್ಯಮಗಳಿಗೆ ಸಾಲ ಖಾತರಿ ಯೋಜನೆ',
+    'Pradhan Mantri Jan-Dhan Yojana': 'ಪ್ರಧಾನ ಮಂತ್ರಿ ಜನಧನ್ ಯೋಜನೆ',
+    'DigiLocker Service': 'ಡಿಜಿಲಾಕರ್ ಸೇವೆ',
+    'Ayushman Bharat PM-JAY': 'ಆಯುಷ್ಮಾನ್ ಭಾರತ್ ಪಿಎಂ-ಜೆಎವೈ',
+    'Digital India Programme': 'ಡಿಜಿಟಲ್ ಇಂಡಿಯಾ ಕಾರ್ಯಕ್ರಮ',
+    'Public Grievance Redressal Service': 'ಸಾರ್ವಜನಿಕ ಕುಂದುಕೊರತೆ ಪರಿಹಾರ ಸೇವೆ',
+    'MyScheme Government Scheme Finder': 'ಮೈಸ್ಕೀಮ್ ಸರ್ಕಾರಿ ಯೋಜನೆ ಹುಡುಕುವ ಸೇವೆ',
+    'National Scholarship Portal Scholarships': 'ರಾಷ್ಟ್ರೀಯ ವಿದ್ಯಾರ್ಥಿವೇತನ ಪೋರ್ಟಲ್ ವಿದ್ಯಾರ್ಥಿವೇತನಗಳು',
+    'AICTE Pragati Scholarship': 'ಎಐಸಿಟಿಇ ಪ್ರಗತಿ ವಿದ್ಯಾರ್ಥಿವೇತನ',
+    'AICTE Saksham Scholarship': 'ಎಐಸಿಟಿಇ ಸಕ್ಷಮ್ ವಿದ್ಯಾರ್ಥಿವೇತನ',
+    'PM-USP Central Sector Scholarship': 'ಪಿಎಂ-ಯುಎಸ್‌ಪಿ ಕೇಂದ್ರ ವಲಯ ವಿದ್ಯಾರ್ಥಿವೇತನ',
+    'Post Matric Scholarship': 'ಪೋಸ್ಟ್ ಮೆಟ್ರಿಕ್ ವಿದ್ಯಾರ್ಥಿವೇತನ',
+    'AICTE Swanath Scholarship': 'ಎಐಸಿಟಿಇ ಸ್ವನಾಥ್ ವಿದ್ಯಾರ್ಥಿವೇತನ'
+} %}
+
+{% set departments = {
+    'Agriculture Department': 'ಕೃಷಿ ಇಲಾಖೆ',
+    'New and Renewable Energy Department': 'ಹೊಸ ಮತ್ತು ನವೀಕರಿಸಬಹುದಾದ ಇಂಧನ ಇಲಾಖೆ',
+    'Social Justice Department': 'ಸಾಮಾಜಿಕ ನ್ಯಾಯ ಇಲಾಖೆ',
+    'Social Welfare Department': 'ಸಮಾಜ ಕಲ್ಯಾಣ ಇಲಾಖೆ',
+    'Pension Department': 'ಪಿಂಚಣಿ ಇಲಾಖೆ',
+    'Education Department': 'ಶಿಕ್ಷಣ ಇಲಾಖೆ',
+    'Department of Higher Education': 'ಉನ್ನತ ಶಿಕ್ಷಣ ಇಲಾಖೆ',
+    'AICTE': 'ಎಐಸಿಟಿಇ',
+    'MSME Department': 'ಎಂಎಸ್‌ಎಂಇ ಇಲಾಖೆ',
+    'Financial Services Department': 'ಹಣಕಾಸು ಸೇವೆಗಳ ಇಲಾಖೆ',
+    'Commerce and Industry Department': 'ವಾಣಿಜ್ಯ ಮತ್ತು ಕೈಗಾರಿಕಾ ಇಲಾಖೆ',
+    'Digital India': 'ಡಿಜಿಟಲ್ ಇಂಡಿಯಾ',
+    'Government Services': 'ಸರ್ಕಾರಿ ಸೇವೆಗಳು',
+    'Health and Family Welfare Department': 'ಆರೋಗ್ಯ ಮತ್ತು ಕುಟುಂಬ ಕಲ್ಯಾಣ ಇಲಾಖೆ',
+    'Public Grievances Department': 'ಸಾರ್ವಜನಿಕ ಕುಂದುಕೊರತೆಗಳ ಇಲಾಖೆ'
+} %}
+
+{% set status_names = {
+    'Expired': 'ಅವಧಿ ಮುಗಿದಿದೆ',
+    'Closing Soon': 'ಕೊನೆಯ ದಿನಾಂಕ ಹತ್ತಿರದಲ್ಲಿದೆ',
+    'Upcoming': 'ಮುಂಬರುವ ಕೊನೆಯ ದಿನಾಂಕ',
+    'Open': 'ಅರ್ಜಿ ಲಭ್ಯವಿದೆ',
+    'Not Published': 'ದಿನಾಂಕ ಪ್ರಕಟವಾಗಿಲ್ಲ'
+} %}
+
+{% set status_classes = {
+    'Expired': 'expired',
+    'Closing Soon': 'closing',
+    'Upcoming': 'upcoming',
+    'Open': 'open',
+    'Not Published': 'not-published'
+} %}
+
+{% set badge_classes = {
+    'Expired': 'badge-expired',
+    'Closing Soon': 'badge-closing',
+    'Upcoming': 'badge-upcoming',
+    'Open': 'badge-open',
+    'Not Published': 'badge-unknown'
+} %}
+
+<header>
+    <h2>🇮🇳 NammaNotice</h2>
+
+    <a href="{{ url_for('dashboard') if current_user.is_authenticated else url_for('home') }}">
+        {% if kannada %}← ಮುಖ್ಯ ಪುಟ{% else %}← Dashboard / Home{% endif %}
+    </a>
+</header>
+
+<main>
+
+    <h1>
+        {% if kannada %}
+            🎓 ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು
+        {% else %}
+            🎓 Government Schemes
+        {% endif %}
+    </h1>
+
+    <p class="subtitle">
+        {% if kannada %}
+            ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು, ಅರ್ಹತಾ ಮಾನದಂಡಗಳು ಮತ್ತು ಅರ್ಜಿ ವಿವರಗಳನ್ನು ತಿಳಿದುಕೊಳ್ಳಿ.
+        {% else %}
+            Explore government schemes, eligibility criteria and application details.
+        {% endif %}
+    </p>
+
+    <!-- SMART DEADLINE ALERTS -->
+
+    <div class="alert-section">
+
+        <h2>
+            {% if kannada %}
+                🔔 ಯೋಜನೆಗಳ ಕೊನೆಯ ದಿನಾಂಕದ ಎಚ್ಚರಿಕೆಗಳು
+            {% else %}
+                🔔 Smart Deadline Alerts
+            {% endif %}
+        </h2>
+
+        <p>
+            {% if kannada %}
+                ಒಟ್ಟು ಎಚ್ಚರಿಕೆಗಳು: {{ deadline_alert_count }}
+            {% else %}
+                Total deadline alerts: {{ deadline_alert_count }}
+            {% endif %}
+        </p>
+
+        {% if deadline_alerts %}
+
+            {% for alert in deadline_alerts %}
+
+                <div class="alert-card {{ status_classes.get(alert.status, 'not-published') }}">
+
+                    <span class="status-badge {{ badge_classes.get(alert.status, 'badge-unknown') }}">
+                        {{ status_names.get(alert.status, alert.status) if kannada else alert.status }}
+                    </span>
+
+                    <h3>{{ names.get(alert.name, alert.name) if kannada else alert.name }}</h3>
+
+                    <p>
+                        <strong>
+                            {% if kannada %}ಇಲಾಖೆ:{% else %}Department:{% endif %}
+                        </strong>
+                        {{ departments.get(alert.department, alert.department) if kannada else alert.department }}
+                    </p>
+
+                    <p>
+                        {% if kannada %}
+                            {{ alert.message }}
+                        {% else %}
+                            {{ alert.message }}
+                        {% endif %}
+                    </p>
+
+                    {% if alert.deadline %}
+                        <p>
+                            <strong>
+                                {% if kannada %}ಕೊನೆಯ ದಿನಾಂಕ:{% else %}Deadline:{% endif %}
+                            </strong>
+                            {{ alert.deadline }}
+                        </p>
+                    {% endif %}
+
+                    {% if alert.application_url %}
+                        <a href="{{ alert.application_url }}"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            {% if kannada %}ಅಧಿಕೃತ ವೆಬ್‌ಸೈಟ್ ನೋಡಿ →{% else %}Visit Official Website →{% endif %}
+                        </a>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty">
+                {% if kannada %}
+                    ಪ್ರಸ್ತುತ ಯಾವುದೇ ಮುಂಬರುವ ಅಥವಾ ಸಮೀಪದ ಕೊನೆಯ ದಿನಾಂಕದ ಎಚ್ಚರಿಕೆಗಳಿಲ್ಲ.
+                {% else %}
+                    No upcoming or urgent deadline alerts are available currently.
+                {% endif %}
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- SCHEME LIST -->
+
+    {% if schemes %}
+
+        {% for scheme in schemes %}
+
+        <div class="scheme">
+
+            <h2>
+                {{ names.get(scheme.name, scheme.name) if kannada else scheme.name }}
+            </h2>
+
+            <p>
+                <b>{% if kannada %}ಇಲಾಖೆ:{% else %}Department:{% endif %}</b>
+
+                {{ departments.get(scheme.department, scheme.department) if kannada else scheme.department }}
+            </p>
+
+            <!-- INDIVIDUAL SCHEME DEADLINE STATUS -->
+
+            {% set deadline_status = scheme.deadline_status or 'Not Published' %}
+
+            <div class="deadline-box {{ status_classes.get(deadline_status, 'not-published') }}">
+
+                <h3>
+                    {% if kannada %}📅 ಅರ್ಜಿ ಕೊನೆಯ ದಿನಾಂಕದ ಸ್ಥಿತಿ{% else %}📅 Application Deadline Status{% endif %}
+                </h3>
+
+                <span class="status-badge {{ badge_classes.get(deadline_status, 'badge-unknown') }}">
+                    {{ status_names.get(deadline_status, deadline_status) if kannada else deadline_status }}
+                </span>
+
+                <p>{{ scheme.deadline_message }}</p>
+
+                {% if scheme.deadline_date_display %}
+                    <p>
+                        <strong>
+                            {% if kannada %}ಕೊನೆಯ ದಿನಾಂಕ:{% else %}Deadline:{% endif %}
+                        </strong>
+                        {{ scheme.deadline_date_display }}
+                    </p>
+                {% endif %}
+
+            </div>
+
+            <h4>
+                {% if kannada %}ಅರ್ಹತಾ ಮಾನದಂಡಗಳು{% else %}Eligibility Criteria{% endif %}
+            </h4>
+
+            <p>{{ scheme.eligibility }}</p>
+
+            {% if scheme.education_qualification
+                  or scheme.family_income_limit
+                  or scheme.minimum_marks %}
+
+            <div class="criteria">
+
+                <h3>
+                    {% if kannada %}
+                        📋 ವಿದ್ಯಾರ್ಥಿವೇತನ ಅರ್ಹತಾ ವಿವರಗಳು
+                    {% else %}
+                        📋 Scholarship Eligibility Details
+                    {% endif %}
+                </h3>
+
+                {% if scheme.education_qualification %}
+                <div class="criteria-item">
+                    <strong>
+                        {% if kannada %}ಶೈಕ್ಷಣಿಕ ಅರ್ಹತೆ:{% else %}Education Qualification:{% endif %}
+                    </strong>
+                    <p>{{ scheme.education_qualification }}</p>
+                </div>
+                {% endif %}
+
+                {% if scheme.family_income_limit %}
+                <div class="criteria-item">
+                    <strong>
+                        {% if kannada %}ಕುಟುಂಬದ ವಾರ್ಷಿಕ ಆದಾಯ ಮಿತಿ:{% else %}Family Income Limit:{% endif %}
+                    </strong>
+                    <p>{{ scheme.family_income_limit }}</p>
+                </div>
+                {% endif %}
+
+                {% if scheme.minimum_marks %}
+                <div class="criteria-item">
+                    <strong>
+                        {% if kannada %}ಕನಿಷ್ಠ ಅಂಕಗಳು:{% else %}Minimum Marks:{% endif %}
+                    </strong>
+                    <p>{{ scheme.minimum_marks }}</p>
+                </div>
+                {% endif %}
+
+            </div>
+            {% endif %}
+
+            <h4>{% if kannada %}ಪ್ರಯೋಜನಗಳು{% else %}Benefits{% endif %}</h4>
+            <p>{{ scheme.benefits }}</p>
+
+            <h4>{% if kannada %}ಅಗತ್ಯ ದಾಖಲೆಗಳು{% else %}Required Documents{% endif %}</h4>
+            <p>{{ scheme.documents }}</p>
+
+            {% if scheme.description %}
+                <h4>{% if kannada %}ವಿವರಣೆ{% else %}Description{% endif %}</h4>
+                <p>{{ scheme.description }}</p>
+            {% endif %}
+
+            <div class="notice">
+                {% if kannada %}
+                    ಗಮನಿಸಿ: ಅರ್ಹತೆ, ಆದಾಯ ಮಿತಿ ಮತ್ತು ಕೊನೆಯ ದಿನಾಂಕವನ್ನು ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ಮೊದಲು ಅಧಿಕೃತ ಅಧಿಸೂಚನೆಯಲ್ಲಿ ಪರಿಶೀಲಿಸಿ.
+                {% else %}
+                    Important: Verify eligibility, income limits and application deadlines in the latest official notification before applying.
+                {% endif %}
+            </div>
+
+            {% if current_user.is_authenticated
+                  and current_user.role == 'student'
+                  and 'scholarship' in (scheme.name or '').lower() %}
+
+                <a class="eligibility-link"
+                   href="{{ url_for('schemes.check_eligibility', scheme_id=scheme.id) }}">
+
+                    {% if kannada %}
+                        🎓 ನನ್ನ ಅರ್ಹತೆ ಪರಿಶೀಲಿಸಿ
+                    {% else %}
+                        🎓 Check My Eligibility
+                    {% endif %}
+
+                </a>
+
+            {% endif %}
+
+            {% if scheme.application_url %}
+                <a class="official-link"
+                   href="{{ scheme.application_url }}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    {% if kannada %}
+                        ಅಧಿಕೃತ ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ →
+                    {% else %}
+                        Apply on Official Website →
+                    {% endif %}
+
+                </a>
+            {% endif %}
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            <h3>
+                {% if kannada %}
+                    ಯಾವುದೇ ಯೋಜನೆಗಳು ಲಭ್ಯವಿಲ್ಲ.
+                {% else %}
+                    No schemes available yet.
+                {% endif %}
+            </h3>
+
+            <p>
+                {% if kannada %}
+                    ನಿಮ್ಮ ವರ್ಗಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.
+                {% else %}
+                    Government schemes for your category will appear here.
+                {% endif %}
+            </p>
+        </div>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>

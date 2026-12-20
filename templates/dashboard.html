@@ -1,0 +1,851 @@
+
+<!DOCTYPE html>
+<html lang="{{ 'kn' if session.get('language') == 'Kannada' else 'en' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NammaNotice | Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fc;
+            color: #26344d;
+        }
+
+        header {
+            background: #174ea6;
+            color: white;
+            padding: 17px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .logout {
+            background: white;
+            color: #174ea6 !important;
+            padding: 9px 15px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #174ea6, #2879d5);
+            color: white;
+            padding: 42px 7%;
+        }
+
+        .hero h1 {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            max-width: 700px;
+            line-height: 1.7;
+            color: #e7efff;
+        }
+
+        .role-tag {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 8px 14px;
+            background: #ffffff25;
+            border: 1px solid #ffffff55;
+            border-radius: 20px;
+            font-size: 13px;
+            text-transform: capitalize;
+        }
+
+        main {
+            max-width: 1250px;
+            margin: 30px auto;
+            padding: 0 20px 40px;
+        }
+
+        .section-heading {
+            margin: 30px 0 18px;
+        }
+
+        .section-heading h2 {
+            color: #174ea6;
+            margin-bottom: 7px;
+        }
+
+        .section-heading p {
+            color: #778397;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .profile-box {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 28px;
+            box-shadow: 0 3px 12px #0000000b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .profile-box h3 {
+            color: #174ea6;
+            margin-bottom: 8px;
+        }
+
+        .profile-box p {
+            color: #667085;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .profile-btn {
+            display: inline-block;
+            text-decoration: none;
+            background: #1765c1;
+            color: white;
+            padding: 11px 17px;
+            border-radius: 7px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .profile-btn:hover {
+            background: #104b91;
+        }
+
+        /* DEADLINE ALERT SECTION */
+
+        .deadline-section {
+            background: white;
+            padding: 23px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 3px 12px #0000000b;
+        }
+
+        .deadline-section h2 {
+            color: #174ea6;
+            margin-bottom: 10px;
+        }
+
+        .deadline-description {
+            color: #778397;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .deadline-card {
+            padding: 17px;
+            border-radius: 9px;
+            margin-bottom: 13px;
+            border-left: 5px solid;
+        }
+
+        .deadline-card h3 {
+            margin-bottom: 9px;
+            font-size: 17px;
+        }
+
+        .deadline-card p {
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 4px;
+        }
+
+        .deadline-expired {
+            background: #fff0f0;
+            border-color: #dc3545;
+        }
+
+        .deadline-closing {
+            background: #fff5e5;
+            border-color: #e68a00;
+        }
+
+        .deadline-upcoming {
+            background: #eef6ff;
+            border-color: #2878cf;
+        }
+
+        .deadline-status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 9px;
+        }
+
+        .status-expired {
+            color: #b42318;
+            background: #ffe0e0;
+        }
+
+        .status-closing {
+            color: #995700;
+            background: #fff0d2;
+        }
+
+        .status-upcoming {
+            color: #17549a;
+            background: #dceeff;
+        }
+
+        .deadline-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: #174ea6;
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .deadline-link:hover {
+            text-decoration: underline;
+        }
+
+        .no-alerts {
+            background: #edfff3;
+            border-left: 5px solid #16834a;
+            padding: 17px;
+            border-radius: 8px;
+            color: #17653a;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #26344d;
+            box-shadow: 0 3px 12px #0000000b;
+            border: 1px solid #edf0f5;
+            transition: 0.2s;
+            display: block;
+            min-height: 175px;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 22px #00000012;
+            border-color: #b8d3f5;
+        }
+
+        .card-icon {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            color: #174ea6;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .card p {
+            color: #667085;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .card-link {
+            display: inline-block;
+            color: #1765c1;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .info-banner {
+            margin-top: 30px;
+            padding: 22px;
+            border-radius: 12px;
+            background: #eaf3ff;
+            color: #174ea6;
+            line-height: 1.7;
+        }
+
+        .info-banner h3 {
+            margin-bottom: 8px;
+        }
+
+        footer {
+            text-align: center;
+            background: #172b4d;
+            color: white;
+            padding: 23px 15px;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 16px 5%;
+            }
+
+            .header-right {
+                gap: 12px;
+            }
+
+            .hero {
+                padding: 30px 6%;
+            }
+
+            .hero h1 {
+                font-size: 24px;
+            }
+
+            main {
+                padding: 0 13px 30px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-box {
+                align-items: flex-start;
+            }
+
+            .deadline-section {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% set kannada = session.get('language') == 'Kannada' %}
+
+{% set role_names = {
+    'student': 'Student',
+    'farmer': 'Farmer',
+    'pensioner': 'Pensioner',
+    'small_business_owner': 'Small Business Owner',
+    'citizen': 'Citizen'
+} %}
+
+{% set role_names_kn = {
+    'student': 'ವಿದ್ಯಾರ್ಥಿ',
+    'farmer': 'ರೈತ',
+    'pensioner': 'ಪಿಂಚಣಿದಾರರು',
+    'small_business_owner': 'ಸಣ್ಣ ಉದ್ಯಮ ಮಾಲೀಕರು',
+    'citizen': 'ನಾಗರಿಕರು'
+} %}
+
+{% set role_descriptions = {
+    'student': 'Find scholarships, check eligibility criteria, explore education schemes and manage your student profile.',
+    'farmer': 'Explore agricultural schemes, farming benefits, subsidies and government notifications.',
+    'pensioner': 'Find pension schemes, senior citizen benefits and social welfare information.',
+    'small_business_owner': 'Discover MSME schemes, business support, loans and government opportunities.',
+    'citizen': 'Access government services, public notifications, citizen requests and official information.'
+} %}
+
+{% set role_descriptions_kn = {
+    'student': 'ವಿದ್ಯಾರ್ಥಿವೇತನ, ಅರ್ಹತಾ ಮಾನದಂಡಗಳು, ಶಿಕ್ಷಣ ಯೋಜನೆಗಳು ಮತ್ತು ವಿದ್ಯಾರ್ಥಿ ಪ್ರೊಫೈಲ್ ನಿರ್ವಹಿಸಿ.',
+    'farmer': 'ಕೃಷಿ ಯೋಜನೆಗಳು, ಸಬ್ಸಿಡಿಗಳು ಮತ್ತು ಸರ್ಕಾರದ ಅಧಿಸೂಚನೆಗಳನ್ನು ವೀಕ್ಷಿಸಿ.',
+    'pensioner': 'ಪಿಂಚಣಿ ಯೋಜನೆಗಳು ಮತ್ತು ಹಿರಿಯ ನಾಗರಿಕರ ಸೌಲಭ್ಯಗಳನ್ನು ತಿಳಿದುಕೊಳ್ಳಿ.',
+    'small_business_owner': 'MSME ಯೋಜನೆಗಳು, ಉದ್ಯಮ ಸಹಾಯ ಮತ್ತು ಸರ್ಕಾರಿ ಅವಕಾಶಗಳನ್ನು ಹುಡುಕಿ.',
+    'citizen': 'ಸರ್ಕಾರಿ ಸೇವೆಗಳು, ಸಾರ್ವಜನಿಕ ಅಧಿಸೂಚನೆಗಳು ಮತ್ತು ನಾಗರಿಕರ ವಿನಂತಿಗಳನ್ನು ನಿರ್ವಹಿಸಿ.'
+} %}
+
+<header>
+
+    <div class="logo">🇮🇳 NammaNotice</div>
+
+    <div class="header-right">
+
+        <a href="{{ url_for('home') }}">
+            {% if kannada %}ಮುಖಪುಟ{% else %}Home{% endif %}
+        </a>
+
+        <a href="{{ url_for('language.set_language', language='English' if kannada else 'Kannada') }}">
+            {% if kannada %}English{% else %}ಕನ್ನಡ{% endif %}
+        </a>
+
+        <a href="{{ url_for('auth.logout') }}" class="logout">
+            {% if kannada %}ಲಾಗ್ ಔಟ್{% else %}Logout{% endif %}
+        </a>
+
+    </div>
+
+</header>
+
+<section class="hero">
+
+    <h1>
+        {% if kannada %}
+            ನಮಸ್ಕಾರ, {{ current_user.name }}! 👋
+        {% else %}
+            Welcome, {{ current_user.name }}! 👋
+        {% endif %}
+    </h1>
+
+    <p>
+        {% if kannada %}
+            {{ role_descriptions_kn.get(current_user.role, 'NammaNotice ಗೆ ಸ್ವಾಗತ.') }}
+        {% else %}
+            {{ role_descriptions.get(current_user.role, 'Welcome to NammaNotice.') }}
+        {% endif %}
+    </p>
+
+    <span class="role-tag">
+        {% if kannada %}
+            ನಿಮ್ಮ ವರ್ಗ: {{ role_names_kn.get(current_user.role, current_user.role) }}
+        {% else %}
+            Your Category: {{ role_names.get(current_user.role, current_user.role) }}
+        {% endif %}
+    </span>
+
+</section>
+
+<main>
+
+    <!-- SMART DEADLINE ALERTS -->
+
+    {% if current_user.role == 'student' %}
+
+    <section class="deadline-section">
+
+        <h2>
+            {% if kannada %}
+                🔔 ವಿದ್ಯಾರ್ಥಿವೇತನ ಕೊನೆಯ ದಿನಾಂಕದ ಎಚ್ಚರಿಕೆಗಳು
+            {% else %}
+                🔔 Scholarship & Government Scheme Alerts
+            {% endif %}
+        </h2>
+
+        <p class="deadline-description">
+            {% if kannada %}
+                ನಿಮ್ಮ ವರ್ಗಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ಯೋಜನೆಗಳ ಅರ್ಜಿ ಕೊನೆಯ ದಿನಾಂಕಗಳನ್ನು ಇಲ್ಲಿ ಪರಿಶೀಲಿಸಿ.
+            {% else %}
+                Check important application deadlines for schemes relevant to your student account.
+            {% endif %}
+        </p>
+
+        {% if deadline_alerts %}
+
+            {% for alert in deadline_alerts %}
+
+                {% if alert.status in ['Expired', 'Closing Soon', 'Upcoming'] %}
+
+                    <div class="deadline-card
+                        {% if alert.status == 'Expired' %}
+                            deadline-expired
+                        {% elif alert.status == 'Closing Soon' %}
+                            deadline-closing
+                        {% else %}
+                            deadline-upcoming
+                        {% endif %}">
+
+                        <span class="deadline-status
+                            {% if alert.status == 'Expired' %}
+                                status-expired
+                            {% elif alert.status == 'Closing Soon' %}
+                                status-closing
+                            {% else %}
+                                status-upcoming
+                            {% endif %}">
+
+                            {% if kannada %}
+                                {% if alert.status == 'Expired' %}
+                                    ಅವಧಿ ಮುಗಿದಿದೆ
+                                {% elif alert.status == 'Closing Soon' %}
+                                    ಕೊನೆಯ ದಿನಾಂಕ ಹತ್ತಿರದಲ್ಲಿದೆ
+                                {% else %}
+                                    ಮುಂಬರುವ ಕೊನೆಯ ದಿನಾಂಕ
+                                {% endif %}
+                            {% else %}
+                                {{ alert.status }}
+                            {% endif %}
+
+                        </span>
+
+                        <h3>{{ alert.name }}</h3>
+
+                        <p>
+                            <strong>
+                                {% if kannada %}ಇಲಾಖೆ:{% else %}Department:{% endif %}
+                            </strong>
+                            {{ alert.department }}
+                        </p>
+
+                        <p>{{ alert.message }}</p>
+
+                        {% if alert.deadline %}
+                            <p>
+                                <strong>
+                                    {% if kannada %}ಕೊನೆಯ ದಿನಾಂಕ:{% else %}Deadline:{% endif %}
+                                </strong>
+                                {{ alert.deadline }}
+                            </p>
+                        {% endif %}
+
+                        <a class="deadline-link"
+                           href="{{ url_for('schemes.scheme_list') }}">
+                            {% if kannada %}
+                                ಯೋಜನೆ ವೀಕ್ಷಿಸಿ →
+                            {% else %}
+                                View Scheme Details →
+                            {% endif %}
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="no-alerts">
+                {% if kannada %}
+                    ✓ ಪ್ರಸ್ತುತ ಯಾವುದೇ ತುರ್ತು ಅಥವಾ ಮುಂಬರುವ ಕೊನೆಯ ದಿನಾಂಕದ ಎಚ್ಚರಿಕೆಗಳಿಲ್ಲ.
+                {% else %}
+                    ✓ No urgent or upcoming scheme deadline alerts are available currently.
+                {% endif %}
+            </div>
+
+        {% endif %}
+
+        <a href="{{ url_for('schemes.scheme_list') }}" class="profile-btn">
+            {% if kannada %}
+                ಎಲ್ಲಾ ಯೋಜನೆಗಳನ್ನು ವೀಕ್ಷಿಸಿ →
+            {% else %}
+                View All Schemes →
+            {% endif %}
+        </a>
+
+    </section>
+
+    {% endif %}
+
+
+    <!-- PROFILE SECTION -->
+
+    <div class="section-heading">
+        <h2>
+            {% if kannada %}👤 ನಿಮ್ಮ ಪ್ರೊಫೈಲ್{% else %}👤 Your Profile{% endif %}
+        </h2>
+
+        <p>
+            {% if kannada %}
+                ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಮತ್ತು ಇತರ ವಿವರಗಳನ್ನು ನಿರ್ವಹಿಸಿ.
+            {% else %}
+                Manage your personal, address and other details.
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="profile-box">
+
+        <div>
+            <h3>
+                {% if kannada %}ಪ್ರೊಫೈಲ್ ವಿವರಗಳು{% else %}Profile Information{% endif %}
+            </h3>
+
+            <p>
+                {% if current_user.profile_complete %}
+                    {% if kannada %}
+                        ✓ ಅಗತ್ಯವಿರುವ ಪ್ರೊಫೈಲ್ ವಿವರಗಳನ್ನು ಪೂರ್ಣಗೊಳಿಸಲಾಗಿದೆ.
+                    {% else %}
+                        ✓ Your required profile details are complete.
+                    {% endif %}
+                {% else %}
+                    {% if kannada %}
+                        ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಇನ್ನೂ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ. ವಿದ್ಯಾರ್ಥಿವೇತನ ಅರ್ಹತಾ ಪರಿಶೀಲನೆಗಾಗಿ ವಿವರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ.
+                    {% else %}
+                        Your profile is incomplete. Add your details for scholarship eligibility checks.
+                    {% endif %}
+                {% endif %}
+            </p>
+        </div>
+
+        <a href="{{ url_for('auth.profile') }}" class="profile-btn">
+            {% if kannada %}ಪ್ರೊಫೈಲ್ ನವೀಕರಿಸಿ{% else %}Update Profile{% endif %}
+        </a>
+
+    </div>
+
+
+    <!-- MAIN SERVICES -->
+
+    <div class="section-heading">
+        <h2>
+            {% if kannada %}📌 ಸರ್ಕಾರಿ ಮಾಹಿತಿ ಸೇವೆಗಳು{% else %}📌 Government Information Services{% endif %}
+        </h2>
+
+        <p>
+            {% if kannada %}
+                ನಿಮಗೆ ಸಂಬಂಧಿಸಿದ ಸರ್ಕಾರಿ ಮಾಹಿತಿ ಮತ್ತು ಸೇವೆಗಳನ್ನು ಇಲ್ಲಿ ಪಡೆಯಿರಿ.
+            {% else %}
+                Access government information and services from one place.
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="cards">
+
+        <a href="{{ url_for('notifications.notification_list') }}" class="card">
+            <div class="card-icon">🔔</div>
+            <h3>
+                {% if kannada %}ಸರ್ಕಾರಿ ಅಧಿಸೂಚನೆಗಳು{% else %}Government Notifications{% endif %}
+            </h3>
+            <p>
+                {% if kannada %}
+                    ನಿಮ್ಮ ವರ್ಗಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ಹೊಸ ಅಧಿಸೂಚನೆಗಳು ಮತ್ತು ಪ್ರಕಟಣೆಗಳನ್ನು ವೀಕ್ಷಿಸಿ.
+                {% else %}
+                    View government announcements and notifications relevant to your category.
+                {% endif %}
+            </p>
+            <span class="card-link">
+                {% if kannada %}ಅಧಿಸೂಚನೆಗಳನ್ನು ವೀಕ್ಷಿಸಿ →{% else %}View Notifications →{% endif %}
+            </span>
+        </a>
+
+        <a href="{{ url_for('schemes.scheme_list') }}" class="card">
+            <div class="card-icon">🎓</div>
+            <h3>
+                {% if kannada %}ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು{% else %}Government Schemes{% endif %}
+            </h3>
+            <p>
+                {% if kannada %}
+                    ಯೋಜನೆಗಳು, ಪ್ರಯೋಜನಗಳು, ಅರ್ಹತೆ ಮತ್ತು ಅರ್ಜಿ ವಿವರಗಳನ್ನು ತಿಳಿದುಕೊಳ್ಳಿ.
+                {% else %}
+                    Explore schemes, benefits, eligibility criteria and application details.
+                {% endif %}
+            </p>
+            <span class="card-link">
+                {% if kannada %}ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ →{% else %}Explore Schemes →{% endif %}
+            </span>
+        </a>
+
+        {% if current_user.role == 'student' %}
+
+        <a href="{{ url_for('auth.profile') }}" class="card">
+            <div class="card-icon">🏆</div>
+            <h3>
+                {% if kannada %}ವಿದ್ಯಾರ್ಥಿವೇತನ ಅರ್ಹತೆ{% else %}Scholarship Eligibility{% endif %}
+            </h3>
+            <p>
+                {% if kannada %}
+                    ನಿಮ್ಮ ಶಿಕ್ಷಣ, ಅಂಕಗಳು ಮತ್ತು ಕುಟುಂಬದ ಆದಾಯದ ವಿವರಗಳನ್ನು ನವೀಕರಿಸಿ.
+                {% else %}
+                    Maintain your student details for scholarship eligibility checking.
+                {% endif %}
+            </p>
+            <span class="card-link">
+                {% if kannada %}ವಿದ್ಯಾರ್ಥಿ ವಿವರಗಳು →{% else %}Student Details →{% endif %}
+            </span>
+        </a>
+
+        {% endif %}
+
+        <a href="{{ url_for('assistant.ai_assistant') }}" class="card">
+            <div class="card-icon">🤖</div>
+            <h3>
+                {% if kannada %}AI ಸರ್ಕಾರಿ ಸಹಾಯಕ{% else %}AI Government Assistant{% endif %}
+            </h3>
+            <p>
+                {% if kannada %}
+                    ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು, ವಿದ್ಯಾರ್ಥಿವೇತನ ಮತ್ತು ಸೇವೆಗಳ ಬಗ್ಗೆ ಪ್ರಶ್ನೆ ಕೇಳಿ.
+                {% else %}
+                    Ask questions about government schemes, scholarships and public services.
+                {% endif %}
+            </p>
+            <span class="card-link">
+                {% if kannada %}AI ಸಹಾಯಕ ತೆರೆಯಿರಿ →{% else %}Open AI Assistant →{% endif %}
+            </span>
+        </a>
+
+        <a href="{{ url_for('pdf_reader.pdf_reader') }}" class="card">
+            <div class="card-icon">📄</div>
+            <h3>
+                {% if kannada %}PDF ಅಧಿಸೂಚನೆ ಓದುಗ{% else %}PDF Notification Reader{% endif %}
+            </h3>
+            <p>
+                {% if kannada %}
+                    ಸರ್ಕಾರಿ PDF ಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ ಮತ್ತು ಅವುಗಳ ಪಠ್ಯವನ್ನು ಓದಿ.
+                {% else %}
+                    Upload government PDF documents and extract readable text.
+                {% endif %}
+            </p>
+            <span class="card-link">
+                {% if kannada %}PDF ಓದಿ →{% else %}Read PDF →{% endif %}
+            </span>
+        </a>
+
+        <a href="{{ url_for('comparison.compare_notifications') }}" class="card">
+            <div class="card-icon">⚖️</div>
+            <h3>
+                {% if kannada %}ಅಧಿಸೂಚನೆ ಹೋಲಿಕೆ{% else %}Notification Comparison{% endif %}
+            </h3>
+            <p>
+                {% if kannada %}
+                    ಹಳೆಯ ಮತ್ತು ಹೊಸ ಅಧಿಸೂಚನೆಗಳಲ್ಲಿನ ಬದಲಾವಣೆಗಳನ್ನು ಹೋಲಿಸಿ.
+                {% else %}
+                    Compare old and new notification text to identify changes.
+                {% endif %}
+            </p>
+            <span class="card-link">
+                {% if kannada %}ಹೋಲಿಕೆ ಮಾಡಿ →{% else %}Compare Now →{% endif %}
+            </span>
+        </a>
+
+        <a href="{{ url_for('sources.government_sources') }}" class="card">
+            <div class="card-icon">🌐</div>
+            <h3>
+                {% if kannada %}ಅಧಿಕೃತ ಸರ್ಕಾರಿ ಮೂಲಗಳು{% else %}Official Government Sources{% endif %}
+            </h3>
+            <p>
+                {% if kannada %}
+                    ಕೇಂದ್ರ ಮತ್ತು ಕರ್ನಾಟಕ ಸರ್ಕಾರದ ಅಧಿಕೃತ ವೆಬ್‌ಸೈಟ್‌ಗಳನ್ನು ಪ್ರವೇಶಿಸಿ.
+                {% else %}
+                    Access official Central and Karnataka government websites.
+                {% endif %}
+            </p>
+            <span class="card-link">
+                {% if kannada %}ಮೂಲಗಳನ್ನು ವೀಕ್ಷಿಸಿ →{% else %}View Sources →{% endif %}
+            </span>
+        </a>
+
+    </div>
+
+
+    <!-- CITIZEN SERVICES -->
+
+    <div class="section-heading">
+        <h2>
+            {% if kannada %}📝 ನಾಗರಿಕರ ಸೇವೆಗಳು{% else %}📝 Citizen Services{% endif %}
+        </h2>
+
+        <p>
+            {% if kannada %}
+                ನಿಮ್ಮ ಸಮಸ್ಯೆಗಳನ್ನು ದಾಖಲಿಸಿ ಮತ್ತು ನಿಮ್ಮ ವಿನಂತಿಗಳ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.
+            {% else %}
+                Create requests and check their recorded status.
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="cards">
+
+        <a href="{{ url_for('requests.create_request') }}" class="card">
+            <div class="card-icon">✍️</div>
+            <h3>
+                {% if kannada %}ನಾಗರಿಕರ ವಿನಂತಿ{% else %}Citizen Request{% endif %}
+            </h3>
+            <p>
+                {% if kannada %}
+                    ನಿಮ್ಮ ಸಮಸ್ಯೆ ಅಥವಾ ಸರ್ಕಾರಿ ಸೇವೆಗೆ ಸಂಬಂಧಿಸಿದ ವಿನಂತಿಯನ್ನು ದಾಖಲಿಸಿ.
+                {% else %}
+                    Submit a request related to a government department or public service.
+                {% endif %}
+            </p>
+            <span class="card-link">
+                {% if kannada %}ವಿನಂತಿ ಸಲ್ಲಿಸಿ →{% else %}Create Request →{% endif %}
+            </span>
+        </a>
+
+        <a href="{{ url_for('requests.track_requests') }}" class="card">
+            <div class="card-icon">📍</div>
+            <h3>
+                {% if kannada %}ವಿನಂತಿಗಳ ಸ್ಥಿತಿ{% else %}Track My Requests{% endif %}
+            </h3>
+            <p>
+                {% if kannada %}
+                    ನೀವು ಸಲ್ಲಿಸಿದ ವಿನಂತಿಗಳ ಸಂಖ್ಯೆ ಮತ್ತು ಪ್ರಸ್ತುತ ದಾಖಲಾದ ಸ್ಥಿತಿಯನ್ನು ವೀಕ್ಷಿಸಿ.
+                {% else %}
+                    View your submitted requests, request IDs and recorded statuses.
+                {% endif %}
+            </p>
+            <span class="card-link">
+                {% if kannada %}ವಿನಂತಿಗಳನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಿ →{% else %}Track Requests →{% endif %}
+            </span>
+        </a>
+
+    </div>
+
+
+    <!-- INFORMATION BANNER -->
+
+    <div class="info-banner">
+
+        <h3>
+            {% if kannada %}
+                💡 NammaNotice ಬಗ್ಗೆ
+            {% else %}
+                💡 About NammaNotice
+            {% endif %}
+        </h3>
+
+        <p>
+            {% if kannada %}
+                NammaNotice ಸರ್ಕಾರಿ ಮಾಹಿತಿ, ಯೋಜನೆಗಳು, ಅಧಿಸೂಚನೆಗಳು ಮತ್ತು ನಾಗರಿಕರ ಸೇವೆಗಳನ್ನು ಒಂದೇ ವೇದಿಕೆಯಲ್ಲಿ ಒದಗಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.
+            {% else %}
+                NammaNotice brings government information, schemes, notifications and citizen services together in one platform.
+            {% endif %}
+        </p>
+
+        <p>
+            {% if kannada %}
+                ಅಧಿಕೃತ ಅರ್ಹತೆ ಮತ್ತು ಅರ್ಜಿ ಪ್ರಕ್ರಿಯೆಗಾಗಿ ಸಂಬಂಧಿಸಿದ ಸರ್ಕಾರಿ ಇಲಾಖೆಯ ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಮಾಹಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.
+            {% else %}
+                Always verify official eligibility requirements and application procedures on the relevant government department website.
+            {% endif %}
+        </p>
+
+    </div>
+
+</main>
+
+<footer>
+    <h3>🇮🇳 NammaNotice</h3>
+    <p>From Government Information to Citizen Action</p>
+    <p>© 2026 NammaNotice. All Rights Reserved.</p>
+</footer>
+
+</body>
+</html>

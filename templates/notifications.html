@@ -1,0 +1,417 @@
+
+<!DOCTYPE html>
+<html lang="{{ 'kn' if session.get('language') == 'Kannada' else 'en' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {{ 'ಸರ್ಕಾರಿ ಅಧಿಸೂಚನೆಗಳು' if session.get('language') == 'Kannada' else 'Government Notifications' }}
+        | NammaNotice
+    </title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f6fc;
+            color: #26344d;
+        }
+
+        header {
+            background: #174ea6;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #2563eb;
+            padding: 9px 14px;
+            border-radius: 6px;
+        }
+
+        main {
+            padding: 40px 7%;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            color: #174ea6;
+        }
+
+        .subtitle {
+            color: #667085;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .role-info {
+            background: #e7f0ff;
+            color: #174ea6;
+            padding: 13px 18px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .notification {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000b;
+        }
+
+        .notification h3 {
+            color: #174ea6;
+            margin-top: 0;
+            margin-bottom: 12px;
+        }
+
+        .department {
+            color: #667085;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .category {
+            display: inline-block;
+            background: #e7f0ff;
+            color: #174ea6;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .notification p {
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+
+        .official-link {
+            display: inline-block;
+            margin-top: 12px;
+            background: #1765c1;
+            color: white;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+        }
+
+        .official-link:hover {
+            background: #104d98;
+        }
+
+        .empty {
+            background: white;
+            padding: 35px;
+            border-radius: 10px;
+            text-align: center;
+            color: #667085;
+            line-height: 1.8;
+        }
+
+        .count {
+            color: #174ea6;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            main {
+                padding: 25px 5%;
+            }
+
+            .notification {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% set kannada = session.get('language') == 'Kannada' %}
+
+{% set titles = {
+    'MSME Government Services': 'ಎಂಎಸ್‌ಎಂಇ ಸರ್ಕಾರಿ ಸೇವೆಗಳು',
+    'Startup India Registration Information': 'ಸ್ಟಾರ್ಟ್‌ಅಪ್ ಇಂಡಿಯಾ ನೋಂದಣಿ ಮಾಹಿತಿ',
+    'MUDRA Loan Information': 'ಮುದ್ರಾ ಸಾಲದ ಮಾಹಿತಿ',
+    'PMEGP Application Information': 'ಪಿಎಂಇಜಿಪಿ ಅರ್ಜಿ ಮಾಹಿತಿ',
+    'PMEGP Business Application Information': 'ಪಿಎಂಇಜಿಪಿ ಉದ್ಯಮ ಅರ್ಜಿ ಮಾಹಿತಿ',
+    'MSME Udyam Registration Information': 'ಎಂಎಸ್‌ಎಂಇ ಉದ್ಯಮ್ ನೋಂದಣಿ ಮಾಹಿತಿ',
+    'National Scholarship Portal Information': 'ರಾಷ್ಟ್ರೀಯ ವಿದ್ಯಾರ್ಥಿವೇತನ ಪೋರ್ಟಲ್ ಮಾಹಿತಿ',
+    'AICTE Scholarship Information': 'ಎಐಸಿಟಿಇ ವಿದ್ಯಾರ್ಥಿವೇತನ ಮಾಹಿತಿ',
+    'Post Matric Scholarship Information': 'ಪೋಸ್ಟ್ ಮೆಟ್ರಿಕ್ ವಿದ್ಯಾರ್ಥಿವೇತನ ಮಾಹಿತಿ',
+    'Central Sector Scholarship Information': 'ಕೇಂದ್ರ ವಲಯ ವಿದ್ಯಾರ್ಥಿವೇತನ ಮಾಹಿತಿ',
+    'Student Scholarship Application Guidance': 'ವಿದ್ಯಾರ್ಥಿವೇತನ ಅರ್ಜಿ ಮಾರ್ಗದರ್ಶನ',
+    'Higher Education Scholarship Information': 'ಉನ್ನತ ಶಿಕ್ಷಣ ವಿದ್ಯಾರ್ಥಿವೇತನ ಮಾಹಿತಿ',
+    'PM-KISAN Registration Information': 'ಪಿಎಂ ಕಿಸಾನ್ ನೋಂದಣಿ ಮಾಹಿತಿ',
+    'Crop Insurance Information': 'ಬೆಳೆ ವಿಮೆ ಮಾಹಿತಿ',
+    'Soil Health Card Information': 'ಮಣ್ಣಿನ ಆರೋಗ್ಯ ಕಾರ್ಡ್ ಮಾಹಿತಿ',
+    'Kisan Credit Card Information': 'ಕಿಸಾನ್ ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್ ಮಾಹಿತಿ',
+    'Agriculture Department Services': 'ಕೃಷಿ ಇಲಾಖೆಯ ಸೇವೆಗಳು',
+    'Farmer Welfare Scheme Information': 'ರೈತರ ಕಲ್ಯಾಣ ಯೋಜನೆಗಳ ಮಾಹಿತಿ',
+    'Senior Citizen Welfare Information': 'ಹಿರಿಯ ನಾಗರಿಕರ ಕಲ್ಯಾಣ ಮಾಹಿತಿ',
+    'Digital Life Certificate Information': 'ಡಿಜಿಟಲ್ ಜೀವನ ಪ್ರಮಾಣಪತ್ರ ಮಾಹಿತಿ',
+    'National Social Assistance Programme Information': 'ರಾಷ್ಟ್ರೀಯ ಸಾಮಾಜಿಕ ನೆರವು ಕಾರ್ಯಕ್ರಮದ ಮಾಹಿತಿ',
+    'Senior Citizen Helpline Information': 'ಹಿರಿಯ ನಾಗರಿಕರ ಸಹಾಯವಾಣಿ ಮಾಹಿತಿ',
+    'Pension Application Guidance': 'ಪಿಂಚಣಿ ಅರ್ಜಿ ಮಾರ್ಗದರ್ಶನ',
+    'Jeevan Pramaan Service Information': 'ಜೀವನ್ ಪ್ರಮಾಣ್ ಸೇವೆಯ ಮಾಹಿತಿ',
+    'Udyam Registration Information': 'ಉದ್ಯಮ್ ನೋಂದಣಿ ಮಾಹಿತಿ',
+    'Business Loan Scheme Information': 'ವ್ಯಾಪಾರ ಸಾಲ ಯೋಜನೆಯ ಮಾಹಿತಿ',
+    'DigiLocker Digital Documents Information': 'ಡಿಜಿಲಾಕರ್ ಡಿಜಿಟಲ್ ದಾಖಲೆಗಳ ಮಾಹಿತಿ',
+    'National Government Services Information': 'ರಾಷ್ಟ್ರೀಯ ಸರ್ಕಾರಿ ಸೇವೆಗಳ ಮಾಹಿತಿ',
+    'Aadhaar Online Services Information': 'ಆಧಾರ್ ಆನ್‌ಲೈನ್ ಸೇವೆಗಳ ಮಾಹಿತಿ',
+    'Public Grievance Registration Information': 'ಸಾರ್ವಜನಿಕ ಕುಂದುಕೊರತೆ ನೋಂದಣಿ ಮಾಹಿತಿ',
+    'Digital India Services Information': 'ಡಿಜಿಟಲ್ ಇಂಡಿಯಾ ಸೇವೆಗಳ ಮಾಹಿತಿ',
+    'MyScheme Government Benefits Information': 'ಮೈಸ್ಕೀಮ್ ಸರ್ಕಾರಿ ಸೌಲಭ್ಯಗಳ ಮಾಹಿತಿ'
+} %}
+
+{% set departments = {
+    'MSME Department': 'ಎಂಎಸ್‌ಎಂಇ ಇಲಾಖೆ',
+    'Ministry of MSME': 'ಎಂಎಸ್‌ಎಂಇ ಸಚಿವಾಲಯ',
+    'Commerce and Industry Department': 'ವಾಣಿಜ್ಯ ಮತ್ತು ಕೈಗಾರಿಕಾ ಇಲಾಖೆ',
+    'Financial Services Department': 'ಹಣಕಾಸು ಸೇವೆಗಳ ಇಲಾಖೆ',
+    'Education Department': 'ಶಿಕ್ಷಣ ಇಲಾಖೆ',
+    'Agriculture Department': 'ಕೃಷಿ ಇಲಾಖೆ',
+    'Pension Department': 'ಪಿಂಚಣಿ ಇಲಾಖೆ',
+    'Social Welfare Department': 'ಸಮಾಜ ಕಲ್ಯಾಣ ಇಲಾಖೆ',
+    'Social Justice Department': 'ಸಾಮಾಜಿಕ ನ್ಯಾಯ ಇಲಾಖೆ',
+    'Digital India': 'ಡಿಜಿಟಲ್ ಇಂಡಿಯಾ',
+    'Government Services': 'ಸರ್ಕಾರಿ ಸೇವೆಗಳು',
+    'UIDAI': 'ಯುಐಡಿಎಐ',
+    'Public Grievances Department': 'ಸಾರ್ವಜನಿಕ ಕುಂದುಕೊರತೆಗಳ ಇಲಾಖೆ'
+} %}
+
+{% set categories = {
+    'Education': 'ಶಿಕ್ಷಣ',
+    'Scholarship': 'ವಿದ್ಯಾರ್ಥಿವೇತನ',
+    'Student': 'ವಿದ್ಯಾರ್ಥಿ',
+    'Agriculture': 'ಕೃಷಿ',
+    'Farming': 'ಕೃಷಿ ಚಟುವಟಿಕೆ',
+    'Farmer': 'ರೈತ',
+    'Pension': 'ಪಿಂಚಣಿ',
+    'Senior Citizen': 'ಹಿರಿಯ ನಾಗರಿಕ',
+    'Social Welfare': 'ಸಮಾಜ ಕಲ್ಯಾಣ',
+    'Business': 'ವ್ಯಾಪಾರ',
+    'MSME': 'ಸಣ್ಣ ಮತ್ತು ಮಧ್ಯಮ ಉದ್ಯಮ',
+    'Commerce': 'ವಾಣಿಜ್ಯ',
+    'Digital Services': 'ಡಿಜಿಟಲ್ ಸೇವೆಗಳು',
+    'General': 'ಸಾಮಾನ್ಯ',
+    'Citizen': 'ನಾಗರಿಕ'
+} %}
+
+<header>
+
+    <h2>🇮🇳 NammaNotice</h2>
+
+    {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard') }}">
+            {% if kannada %}← ಡ್ಯಾಶ್‌ಬೋರ್ಡ್{% else %}← Dashboard{% endif %}
+        </a>
+    {% else %}
+        <a href="{{ url_for('home') }}">
+            {% if kannada %}← ಮುಖಪುಟ{% else %}← Home{% endif %}
+        </a>
+    {% endif %}
+
+</header>
+
+<main>
+
+    <h1>
+        {% if kannada %}
+            📢 ಸರ್ಕಾರಿ ಅಧಿಸೂಚನೆಗಳು
+        {% else %}
+            📢 Government Notifications
+        {% endif %}
+    </h1>
+
+    <p class="subtitle">
+        {% if kannada %}
+            ಸರ್ಕಾರಿ ಪ್ರಕಟಣೆಗಳು ಮತ್ತು ಪ್ರಮುಖ ನವೀಕರಣಗಳ ಮಾಹಿತಿಯನ್ನು ತಿಳಿದುಕೊಳ್ಳಿ.
+        {% else %}
+            Stay informed about government announcements and important updates.
+        {% endif %}
+    </p>
+
+    {% if current_user.is_authenticated %}
+
+        <div class="role-info">
+            {% if kannada %}
+                ನಿಮ್ಮ ಖಾತೆಗೆ ಸಂಬಂಧಿಸಿದ ಅಧಿಸೂಚನೆಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸಲಾಗುತ್ತಿದೆ.
+            {% else %}
+                Showing notifications related to your account category.
+            {% endif %}
+        </div>
+
+    {% else %}
+
+        <div class="role-info">
+            {% if kannada %}
+                ಅತಿಥಿ ವೀಕ್ಷಣೆ: ಎಲ್ಲಾ ವರ್ಗಗಳ ಅಧಿಸೂಚನೆಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.
+            {% else %}
+                Guest View: Showing notifications from all categories.
+            {% endif %}
+        </div>
+
+    {% endif %}
+
+    {% if notifications %}
+
+        <p class="count">
+            {% if kannada %}
+                ಒಟ್ಟು ಅಧಿಸೂಚನೆಗಳು: {{ notifications|length }}
+            {% else %}
+                Total Notifications: {{ notifications|length }}
+            {% endif %}
+        </p>
+
+        {% for notice in notifications %}
+
+            <div class="notification">
+
+                <h3>
+                    {% if kannada %}
+                        {{ titles.get(notice.title, notice.title) }}
+                    {% else %}
+                        {{ notice.title }}
+                    {% endif %}
+                </h3>
+
+                <div class="department">
+                    {% if kannada %}ಇಲಾಖೆ: {% else %}Department: {% endif %}
+
+                    {% if kannada %}
+                        {{ departments.get(notice.department, notice.department) }}
+                    {% else %}
+                        {{ notice.department }}
+                    {% endif %}
+                </div>
+
+                <span class="category">
+                    {% if kannada %}
+                        {{ categories.get(notice.category, notice.category) }}
+                    {% else %}
+                        {{ notice.category }}
+                    {% endif %}
+                </span>
+
+                <p>
+                    {% if kannada %}
+                        {% if notice.title == 'MSME Government Services' %}
+                            ಸೂಕ್ಷ್ಮ, ಸಣ್ಣ ಮತ್ತು ಮಧ್ಯಮ ಉದ್ಯಮಗಳಿಗಾಗಿ ಸರ್ಕಾರಿ ಸೇವೆಗಳು ಮತ್ತು ಮಾಹಿತಿಯನ್ನು ಅನ್ವೇಷಿಸಿ.
+                        {% elif notice.title == 'Startup India Registration Information' %}
+                            ಸ್ಟಾರ್ಟ್‌ಅಪ್ ಇಂಡಿಯಾ ನೋಂದಣಿ ಮತ್ತು ಬೆಂಬಲದ ಕುರಿತು ಮಾಹಿತಿಯನ್ನು ಪಡೆಯಿರಿ.
+                        {% elif notice.title == 'MUDRA Loan Information' %}
+                            ಅರ್ಹ ಸೂಕ್ಷ್ಮ ಮತ್ತು ಸಣ್ಣ ಉದ್ಯಮಗಳಿಗೆ ಲಭ್ಯವಿರುವ ಸಾಲಗಳ ಮಾಹಿತಿಯನ್ನು ತಿಳಿದುಕೊಳ್ಳಿ.
+                        {% elif notice.title in ['PMEGP Application Information', 'PMEGP Business Application Information'] %}
+                            ಪ್ರಧಾನ ಮಂತ್ರಿಗಳ ಉದ್ಯೋಗ ಸೃಜನ ಕಾರ್ಯಕ್ರಮದ ಅರ್ಜಿ ಪ್ರಕ್ರಿಯೆಯ ಮಾಹಿತಿಯನ್ನು ತಿಳಿದುಕೊಳ್ಳಿ.
+                        {% elif notice.title == 'MSME Udyam Registration Information' %}
+                            ಸಣ್ಣ ಉದ್ಯಮಗಳು ಅಧಿಕೃತ ಉದ್ಯಮ್ ನೋಂದಣಿ ಪ್ರಕ್ರಿಯೆಯನ್ನು ಪರಿಶೀಲಿಸಬಹುದು.
+                        {% elif notice.title == 'PM-KISAN Registration Information' %}
+                            ಪಿಎಂ ಕಿಸಾನ್ ನೋಂದಣಿ ಮತ್ತು ಫಲಾನುಭವಿ ಸೇವೆಗಳ ಮಾಹಿತಿಯನ್ನು ತಿಳಿದುಕೊಳ್ಳಿ.
+                        {% elif notice.title == 'Crop Insurance Information' %}
+                            ರೈತರು ಬೆಳೆ ವಿಮೆ ಮತ್ತು ಲಭ್ಯವಿರುವ ಸೇವೆಗಳ ಮಾಹಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಬಹುದು.
+                        {% elif notice.title == 'Soil Health Card Information' %}
+                            ಮಣ್ಣಿನ ಪರೀಕ್ಷೆ ಮತ್ತು ಮಣ್ಣಿನ ಆರೋಗ್ಯ ಕಾರ್ಡ್ ಕುರಿತು ಮಾಹಿತಿಯನ್ನು ತಿಳಿದುಕೊಳ್ಳಿ.
+                        {% elif notice.title == 'Kisan Credit Card Information' %}
+                            ಕಿಸಾನ್ ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್ ಸೌಲಭ್ಯದ ಮಾಹಿತಿಯನ್ನು ತಿಳಿದುಕೊಳ್ಳಿ.
+                        {% elif notice.title == 'Senior Citizen Welfare Information' %}
+                            ಹಿರಿಯ ನಾಗರಿಕರಿಗೆ ಲಭ್ಯವಿರುವ ಕಲ್ಯಾಣ ಸೇವೆಗಳ ಮಾಹಿತಿಯನ್ನು ತಿಳಿದುಕೊಳ್ಳಿ.
+                        {% elif notice.title == 'Digital Life Certificate Information' %}
+                            ಪಿಂಚಣಿದಾರರು ಡಿಜಿಟಲ್ ಜೀವನ ಪ್ರಮಾಣಪತ್ರ ಸೇವೆಗಳ ಮಾಹಿತಿಯನ್ನು ಪಡೆಯಬಹುದು.
+                        {% elif notice.title == 'DigiLocker Digital Documents Information' %}
+                            ನಾಗರಿಕರು ಡಿಜಿಟಲ್ ದಾಖಲೆ ಸೇವೆಗಳ ಮಾಹಿತಿಯನ್ನು ಪಡೆಯಬಹುದು.
+                        {% elif notice.title == 'National Government Services Information' %}
+                            ರಾಷ್ಟ್ರೀಯ ಸರ್ಕಾರಿ ಪೋರ್ಟಲ್ ಮೂಲಕ ಸರ್ಕಾರಿ ಸೇವೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.
+                        {% elif notice.title == 'Aadhaar Online Services Information' %}
+                            ಆಧಾರ್ ಸಂಬಂಧಿತ ಆನ್‌ಲೈನ್ ಸೇವೆಗಳ ಮಾಹಿತಿಯನ್ನು ತಿಳಿದುಕೊಳ್ಳಿ.
+                        {% elif notice.title == 'Public Grievance Registration Information' %}
+                            ನಾಗರಿಕರು ಸಾರ್ವಜನಿಕ ಕುಂದುಕೊರತೆಗಳನ್ನು ಸಲ್ಲಿಸುವ ಮತ್ತು ಪರಿಶೀಲಿಸುವ ವಿಧಾನವನ್ನು ತಿಳಿದುಕೊಳ್ಳಬಹುದು.
+                        {% else %}
+                            {{ notice.summary }}
+                        {% endif %}
+                    {% else %}
+                        {{ notice.summary }}
+                    {% endif %}
+                </p>
+
+                <p>
+                    <small>
+                        {% if kannada %}ಪ್ರಕಟಿಸಿದ ದಿನಾಂಕ: {% else %}Published: {% endif %}
+
+                        {% if notice.published_at %}
+                            {{ notice.published_at.strftime('%d-%m-%Y') }}
+                        {% else %}
+                            {% if kannada %}ದಿನಾಂಕ ಲಭ್ಯವಿಲ್ಲ{% else %}Date unavailable{% endif %}
+                        {% endif %}
+                    </small>
+                </p>
+
+                {% if notice.official_url %}
+                    <a class="official-link"
+                       href="{{ notice.official_url }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+
+                        {% if kannada %}
+                            ಅಧಿಕೃತ ವೆಬ್‌ಸೈಟ್‌ಗೆ ಭೇಟಿ ನೀಡಿ →
+                        {% else %}
+                            Visit Official Website →
+                        {% endif %}
+
+                    </a>
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+
+            <h3>
+                {% if kannada %}
+                    ಯಾವುದೇ ಅಧಿಸೂಚನೆಗಳು ಲಭ್ಯವಿಲ್ಲ.
+                {% else %}
+                    No notifications available yet.
+                {% endif %}
+            </h3>
+
+            <p>
+                {% if kannada %}
+                    ಈ ವರ್ಗಕ್ಕೆ ಹೊಸ ಸರ್ಕಾರಿ ಅಧಿಸೂಚನೆಗಳನ್ನು ಸೇರಿಸಿದಾಗ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.
+                {% else %}
+                    New government notifications for this category will appear here when added.
+                {% endif %}
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>

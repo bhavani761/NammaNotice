@@ -1,0 +1,348 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register | NammaNotice</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #172554, #2563eb);
+            padding: 20px;
+        }
+
+        .register-box {
+            background: white;
+            width: 100%;
+            max-width: 470px;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 25px;
+            font-weight: bold;
+            color: #172554;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #172554;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            margin-bottom: 18px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .password-container input {
+            padding-right: 75px;
+        }
+
+        .show-password {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            background: transparent;
+            color: #2563eb;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            width: auto;
+            padding: 5px;
+        }
+
+        .category-info {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: -10px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .message.success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .message.warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .message.info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #172554;
+            transform: translateY(-2px);
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 22px;
+            color: #64748b;
+        }
+
+        .login-link a, .home-link a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .home-link {
+            text-align: center;
+            margin-top: 18px;
+        }
+
+        .home-link a {
+            color: #64748b;
+        }
+
+        .login-link a:hover, .home-link a:hover {
+            text-decoration: underline;
+        }
+
+        @media(max-width: 480px) {
+            .register-box {
+                padding: 25px 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% set kn = session.get('language', 'English') == 'Kannada' %}
+
+<div class="register-box">
+
+    <div class="logo">🇮🇳 NammaNotice</div>
+
+    <h1>
+        {% if kn %}ನೋಂದಣಿ ಮಾಡಿ{% else %}Create Your Account{% endif %}
+    </h1>
+
+    <p class="subtitle">
+        {% if kn %}
+            ನಿಮ್ಮ ಅಗತ್ಯಕ್ಕೆ ತಕ್ಕ ಸರ್ಕಾರಿ ಮಾಹಿತಿಯನ್ನು ಪಡೆಯಿರಿ.
+        {% else %}
+            One platform for every citizen. Get information
+            relevant to your needs.
+        {% endif %}
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('auth.register') }}">
+
+        <label>
+            {% if kn %}ಪೂರ್ಣ ಹೆಸರು{% else %}Full Name{% endif %}
+        </label>
+
+        <input
+            type="text"
+            name="name"
+            placeholder="{% if kn %}ನಿಮ್ಮ ಹೆಸರನ್ನು ನಮೂದಿಸಿ{% else %}Enter your full name{% endif %}"
+            maxlength="100"
+            required
+        >
+
+        <label>
+            {% if kn %}ಇಮೇಲ್ ವಿಳಾಸ{% else %}Email Address{% endif %}
+        </label>
+
+        <input
+            type="email"
+            name="email"
+            placeholder="{% if kn %}ನಿಮ್ಮ ಇಮೇಲ್ ನಮೂದಿಸಿ{% else %}Enter your email{% endif %}"
+            maxlength="120"
+            required
+        >
+
+        <label>
+            {% if kn %}ಪಾಸ್‌ವರ್ಡ್{% else %}Password{% endif %}
+        </label>
+
+        <div class="password-container">
+
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="{% if kn %}ಕನಿಷ್ಠ 6 ಅಕ್ಷರಗಳು{% else %}Minimum 6 characters{% endif %}"
+                minlength="6"
+                required
+            >
+
+            <button
+                type="button"
+                class="show-password"
+                onclick="togglePassword()"
+                id="toggleBtn">
+                Show
+            </button>
+
+        </div>
+
+        <label>
+            {% if kn %}ನಿಮ್ಮ ವರ್ಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ{% else %}Select Your Category{% endif %}
+        </label>
+
+        <select name="role" required>
+
+            <option value="citizen" selected>
+                👨‍👩‍👧 General Citizen
+            </option>
+
+            <option value="student">
+                🎓 Student
+            </option>
+
+            <option value="farmer">
+                🌾 Farmer
+            </option>
+
+            <option value="pensioner">
+                👴 Pensioner
+            </option>
+
+            <option value="small_business_owner">
+                🏪 Small Business Owner
+            </option>
+
+        </select>
+
+        <p class="category-info">
+            {% if kn %}
+                ನಿಮ್ಮ ವರ್ಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಅದರ ಆಧಾರದ ಮೇಲೆ ಸಂಬಂಧಿತ
+                ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಮತ್ತು ಅಧಿಸೂಚನೆಗಳನ್ನು ವೀಕ್ಷಿಸಬಹುದು.
+            {% else %}
+                Choose your category to receive relevant government
+                schemes, notifications and benefits.
+            {% endif %}
+        </p>
+
+        <button type="submit" class="submit-btn">
+            {% if kn %}ಖಾತೆ ರಚಿಸಿ{% else %}Create Account{% endif %}
+        </button>
+
+    </form>
+
+    <div class="login-link">
+        {% if kn %}ಈಗಾಗಲೇ ಖಾತೆ ಇದೆಯೇ?{% else %}Already have an account?{% endif %}
+        <a href="{{ url_for('auth.login') }}">
+            {% if kn %}ಲಾಗಿನ್{% else %}Login{% endif %}
+        </a>
+    </div>
+
+    <div class="home-link">
+        <a href="{{ url_for('home') }}">
+            ← {% if kn %}ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ{% else %}Back to Home{% endif %}
+        </a>
+    </div>
+
+</div>
+
+<script>
+    function togglePassword() {
+
+        const password = document.getElementById("password");
+        const button = document.getElementById("toggleBtn");
+
+        if (password.type === "password") {
+            password.type = "text";
+            button.textContent = "Hide";
+        } else {
+            password.type = "password";
+            button.textContent = "Show";
+        }
+    }
+</script>
+
+</body>
+</html>
